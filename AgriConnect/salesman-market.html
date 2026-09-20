@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmers Market</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.6), transparent 42%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.55), transparent 38%),
+                #f5f7f0;
+            color: #2c3a1c;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 36px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(1120px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 26px 32px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(233, 243, 212, 0.94));
+            border-radius: 30px;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 24px 46px rgba(71, 94, 57, 0.16);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-logo {
+            font-size: 40px;
+            line-height: 1;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #243117;
+        }
+
+        .toolbar-title p {
+            margin: 6px 0 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #526536;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .search-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 12px;
+            border-radius: 14px;
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.4);
+        }
+
+        .search-container input {
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3a1c;
+            min-width: 200px;
+            outline: none;
+        }
+
+        .toolbar-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.4);
+            font-size: 14px;
+            font-weight: 600;
+            color: #4f6231;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #fbe7c6, #f8d7aa);
+            font-size: 14px;
+            font-weight: 600;
+            color: #3a2f1b;
+            cursor: pointer;
+            box-shadow: 0 14px 26px rgba(58, 47, 27, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px rgba(58, 47, 27, 0.24);
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 36px;
+            box-shadow: 0 30px 56px rgba(71, 94, 57, 0.16);
+            padding: 38px;
+            box-sizing: border-box;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+        }
+
+        .intro {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .intro h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #243117;
+        }
+
+        .intro p {
+            margin: 0;
+            font-size: 15px;
+            color: #526536;
+            line-height: 1.6;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 26px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.95), rgba(253, 245, 214, 0.95));
+            border: 1px solid rgba(194, 208, 140, 0.45);
+            box-shadow: 0 22px 40px rgba(71, 94, 57, 0.16);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .product-title {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .product-title h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #243117;
+        }
+
+        .product-farmer {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4f6231;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2f3e1d;
+        }
+
+        .product-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5a2b;
+        }
+
+        .product-description {
+            margin: 0;
+            font-size: 14px;
+            color: #3a4a1f;
+            line-height: 1.6;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .like-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.88);
+            color: #2f3e1d;
+        }
+
+        .like-button.liked {
+            background: linear-gradient(135deg, #fbd5b5, #f7b98f);
+            color: #2c3a1c;
+        }
+
+        .buy-button {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2c3a1c;
+        }
+
+        .buy-button:hover {
+            box-shadow: 0 18px 30px rgba(71, 94, 57, 0.22);
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 36px;
+            border-radius: 28px;
+            background: rgba(248, 251, 233, 0.94);
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5a2b;
+            text-align: center;
+        }
+
+        .order-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(36, 49, 23, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+
+        .order-modal.visible {
+            display: flex;
+        }
+
+        .order-modal-panel {
+            width: min(520px, 100%);
+            max-height: min(720px, 90vh);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(233, 243, 212, 0.98));
+            border-radius: 28px;
+            box-shadow: 0 32px 56px rgba(36, 49, 23, 0.28);
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .order-modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(194, 208, 140, 0.45);
+            color: #243117;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .order-modal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #243117;
+        }
+
+        .order-modal-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .order-modal-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .order-modal-section h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #2f3e1d;
+        }
+
+        .order-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #2f3e1d;
+        }
+
+        .order-summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .order-summary-total {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2b12;
+        }
+
+        .order-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .order-form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .order-form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .order-form-field--full {
+            grid-column: 1 / -1;
+        }
+
+        .order-form-field label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5a2b;
+        }
+
+        .order-form-field input,
+        .order-form-field textarea {
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(194, 208, 140, 0.6);
+            font-size: 14px;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            color: #2c3a1c;
+            background: rgba(255, 255, 255, 0.9);
+            outline: none;
+        }
+
+        .order-form-field input:focus,
+        .order-form-field textarea:focus {
+            border-color: #8bb965;
+            box-shadow: 0 0 0 3px rgba(139, 185, 101, 0.25);
+        }
+
+        .order-form-field textarea {
+            min-height: 96px;
+            resize: vertical;
+        }
+
+        .order-form-note {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 14px 18px;
+            border-radius: 18px;
+            background: rgba(224, 240, 195, 0.45);
+            color: #2c3a1c;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .order-form-note span {
+            font-size: 15px;
+        }
+
+        .order-form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .secondary-button {
+            background: rgba(255, 255, 255, 0.88);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.6);
+        }
+
+        .secondary-button:hover {
+            box-shadow: inset 0 0 0 1px rgba(139, 185, 101, 0.7);
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 28px 16px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 18px;
+            }
+
+            .content {
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">🌾</span>
+                <div class="toolbar-title">
+                    <h1>Farmers Market</h1>
+                    <p>Browse fresh harvests directly from partnered farmers</p>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <span class="toolbar-meta">Cart Items: <span id="cartCount">0</span></span>
+                <div class="search-container">
+                    <span>🔍</span>
+                    <input id="productSearch" type="text" placeholder="Search products">
+                </div>
+                <button id="backButton" type="button">Back to Dashboard</button>
+            </div>
+        </header>
+        <main class="content">
+            <section class="intro">
+                <h2>Available Produce</h2>
+                <p>Review every listed crop, compare quantities and place purchase requests that suit your distribution plans.</p>
+            </section>
+            <section class="product-grid" id="marketProducts"></section>
+        </main>
+    </div>
+    <div id="orderModal" class="order-modal">
+        <div class="order-modal-panel">
+            <button id="orderModalClose" class="order-modal-close" type="button">×</button>
+            <div class="order-modal-header">
+                <span>🚚</span>
+                <h2>Delivery Details</h2>
+            </div>
+            <div class="order-modal-section">
+                <h3>📋 Order Summary</h3>
+                <div class="order-summary">
+                    <p id="orderProductName"></p>
+                    <p id="orderSeller"></p>
+                    <div class="order-summary-line" id="orderQuantityLine"></div>
+                    <div class="order-summary-total" id="orderTotalAmount"></div>
+                </div>
+            </div>
+            <form id="orderForm" class="order-form">
+                <div class="order-form-grid">
+                    <div class="order-form-field">
+                        <label for="orderQuantityInput">Quantity *</label>
+                        <input id="orderQuantityInput" type="number" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="order-form-field">
+                        <label for="orderFullName">Full Name *</label>
+                        <input id="orderFullName" type="text" autocomplete="name" required>
+                    </div>
+                    <div class="order-form-field">
+                        <label for="orderPhone">Phone Number *</label>
+                        <input id="orderPhone" type="tel" autocomplete="tel" required>
+                    </div>
+                    <div class="order-form-field order-form-field--full">
+                        <label for="orderAddress">Delivery Address *</label>
+                        <textarea id="orderAddress" autocomplete="street-address" required></textarea>
+                    </div>
+                    <div class="order-form-field">
+                        <label for="orderCity">City *</label>
+                        <input id="orderCity" type="text" autocomplete="address-level2" required>
+                    </div>
+                    <div class="order-form-field">
+                        <label for="orderPin">PIN Code *</label>
+                        <input id="orderPin" type="text" inputmode="numeric" autocomplete="postal-code" required>
+                    </div>
+                    <div class="order-form-field order-form-field--full">
+                        <label for="orderInstructions">Delivery Instructions (Optional)</label>
+                        <textarea id="orderInstructions"></textarea>
+                    </div>
+                </div>
+                <div class="order-form-note">
+                    <span>💵 Cash on Delivery</span>
+                    <p id="orderCashNote"></p>
+                </div>
+                <div class="order-form-actions">
+                    <button type="submit">📦 Place Order</button>
+                    <button type="button" id="orderCancelButton" class="secondary-button">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        const rawSalesman = sessionStorage.getItem('activeSalesman');
+        let salesmanAccount = null;
+        if (rawSalesman) {
+            try {
+                salesmanAccount = JSON.parse(rawSalesman);
+            } catch (error) {
+                salesmanAccount = null;
+            }
+        }
+        if (!salesmanAccount || !salesmanAccount.username) {
+            sessionStorage.removeItem('activeSalesman');
+            window.location.replace('index.html');
+        } else {
+            const backButton = document.getElementById('backButton');
+            const cartCount = document.getElementById('cartCount');
+            const marketProducts = document.getElementById('marketProducts');
+            const orderModal = document.getElementById('orderModal');
+            const orderModalClose = document.getElementById('orderModalClose');
+            const orderProductName = document.getElementById('orderProductName');
+            const orderSeller = document.getElementById('orderSeller');
+            const orderQuantityLine = document.getElementById('orderQuantityLine');
+            const orderTotalAmount = document.getElementById('orderTotalAmount');
+            const orderCashNote = document.getElementById('orderCashNote');
+            const orderForm = document.getElementById('orderForm');
+            const orderQuantityInput = document.getElementById('orderQuantityInput');
+            const orderFullName = document.getElementById('orderFullName');
+            const orderPhone = document.getElementById('orderPhone');
+            const orderAddress = document.getElementById('orderAddress');
+            const orderCity = document.getElementById('orderCity');
+            const orderPin = document.getElementById('orderPin');
+            const orderInstructions = document.getElementById('orderInstructions');
+            const orderCancelButton = document.getElementById('orderCancelButton');
+            const cartKey = `salesmanCart_${salesmanAccount.username}`;
+            const farmerAccounts = [];
+            let activeOrderItem = null;
+            const marketInventory = [];
+            const currencyFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+            const productSearchInput = document.getElementById('productSearch');
+            let searchQuery = '';
+            const likesKey = `salesmanLikes_${salesmanAccount.username}`;
+            let likedProductIds = new Set(loadLikes());
+
+            const storedFarmerAccount = localStorage.getItem('farmerAccount');
+            if (storedFarmerAccount) {
+                try {
+                    const parsedFarmer = JSON.parse(storedFarmerAccount);
+                    if (parsedFarmer && parsedFarmer.username) {
+                        farmerAccounts.push(parsedFarmer);
+                    }
+                } catch (error) {
+                }
+            }
+
+            function loadLikes() {
+                const stored = localStorage.getItem(likesKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed.filter(function (value) {
+                                return typeof value === 'string' && value;
+                            });
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(likesKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        localStorage.setItem(likesKey, sessionStored);
+                        return parsedSession.filter(function (value) {
+                            return typeof value === 'string' && value;
+                        });
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveLikes(ids) {
+                const list = Array.isArray(ids) ? ids.filter(function (value) {
+                    return typeof value === 'string' && value;
+                }) : [];
+                const serialized = JSON.stringify(list);
+                localStorage.setItem(likesKey, serialized);
+                sessionStorage.setItem(likesKey, serialized);
+            }
+
+            function createProductId(item) {
+                const farmer = item && item.farmerName ? String(item.farmerName).toLowerCase() : '';
+                const name = item && item.name ? String(item.name).toLowerCase() : '';
+                const category = item && item.category ? String(item.category).toLowerCase() : '';
+                return `${farmer}__${name}__${category}`;
+            }
+
+            function updateLikeButtonState(button, liked) {
+                if (!button) {
+                    return;
+                }
+                if (liked) {
+                    button.classList.add('liked');
+                    button.textContent = '❤️ Liked';
+                } else {
+                    button.classList.remove('liked');
+                    button.textContent = '🤍 Like';
+                }
+            }
+
+            function loadFarmerProducts(username) {
+                const key = `farmerProducts_${username}`;
+                const stored = localStorage.getItem(key);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(key);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(sessionStored);
+                    if (Array.isArray(parsed)) {
+                        localStorage.setItem(key, sessionStored);
+                        return parsed;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function loadInventory() {
+                marketInventory.length = 0;
+                farmerAccounts.forEach(function (farmer) {
+                    if (!farmer || !farmer.username) {
+                        return;
+                    }
+                    const items = loadFarmerProducts(farmer.username);
+                    if (!Array.isArray(items) || !items.length) {
+                        return;
+                    }
+                    items.forEach(function (item) {
+                        const entry = {
+                            farmerName: farmer.username,
+                            farmerEmail: farmer.email || '',
+                            name: item && item.name ? item.name : 'Product',
+                            price: item && item.price ? Number(item.price) : 0,
+                            unit: item && item.unit ? item.unit : '',
+                            quantity: item && item.quantity ? Number(item.quantity) : 0,
+                            category: item && item.category ? item.category : '',
+                            quality: item && item.quality ? item.quality : '',
+                            location: item && item.location ? item.location : '',
+                            harvestDate: item && item.harvestDate ? item.harvestDate : '',
+                            description: item && item.description ? item.description : '',
+                            minimumOrder: item && item.minimumOrder ? item.minimumOrder : ''
+                        };
+                        entry.productId = createProductId(entry);
+                        marketInventory.push(entry);
+                    });
+                });
+            }
+
+            function formatUnit(unit) {
+                if (!unit) {
+                    return '';
+                }
+                return unit.charAt(0).toUpperCase() + unit.slice(1).toLowerCase();
+            }
+
+            function normalizeText(value) {
+                if (!value) {
+                    return '';
+                }
+                return String(value).trim().toLowerCase();
+            }
+
+            function matchesSearch(item) {
+                if (!searchQuery) {
+                    return true;
+                }
+                const fields = [
+                    item && item.name,
+                    item && item.farmerName,
+                    item && item.category,
+                    item && item.location,
+                    item && item.description
+                ];
+                return fields.some(function (field) {
+                    return normalizeText(field).includes(searchQuery);
+                });
+            }
+
+            function getFilteredInventory() {
+                return marketInventory.filter(function (item) {
+                    return matchesSearch(item);
+                });
+            }
+
+            function updateOrderModalSummary() {
+                if (!activeOrderItem || !orderQuantityInput || !orderQuantityLine || !orderTotalAmount) {
+                    return;
+                }
+                const priceValue = Number.isFinite(activeOrderItem.price) ? activeOrderItem.price : 0;
+                const quantityValue = Number(orderQuantityInput.value);
+                if (!Number.isFinite(quantityValue) || quantityValue <= 0) {
+                    orderQuantityLine.textContent = '📦 —';
+                    orderTotalAmount.textContent = currencyFormatter.format(0);
+                    if (orderCashNote) {
+                        orderCashNote.textContent = `Pay ${currencyFormatter.format(0)} when your order arrives`;
+                    }
+                    return;
+                }
+                const unitLabel = formatUnit(activeOrderItem.unit);
+                const quantityDisplay = quantityValue.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+                const perUnitText = currencyFormatter.format(priceValue);
+                orderQuantityLine.textContent = unitLabel ? `📦 ${quantityDisplay} ${unitLabel.toLowerCase()} × ${perUnitText}` : `📦 ${quantityDisplay} × ${perUnitText}`;
+                const total = priceValue * quantityValue;
+                orderTotalAmount.textContent = currencyFormatter.format(total);
+                if (orderCashNote) {
+                    orderCashNote.textContent = `Pay ${currencyFormatter.format(total)} when your order arrives`;
+                }
+            }
+
+            function showOrderModal(item) {
+                if (!orderModal || !orderForm || !orderQuantityInput) {
+                    return;
+                }
+                activeOrderItem = item;
+                if (orderProductName) {
+                    orderProductName.textContent = item.name;
+                }
+                if (orderSeller) {
+                    orderSeller.textContent = item.farmerName ? `🏪 Sold by ${item.farmerName}` : '🏪 Sold by Farmer';
+                }
+                let defaultQuantity = parseFloat(item.minimumOrder);
+                if (!Number.isFinite(defaultQuantity) || defaultQuantity <= 0) {
+                    defaultQuantity = 1;
+                }
+                const available = Number(item.quantity);
+                if (Number.isFinite(available) && available > 0 && defaultQuantity > available) {
+                    defaultQuantity = available;
+                }
+                if (!Number.isFinite(defaultQuantity) || defaultQuantity <= 0) {
+                    defaultQuantity = 1;
+                }
+                orderQuantityInput.value = String(defaultQuantity);
+                orderQuantityInput.min = '0.01';
+                orderQuantityInput.step = '0.01';
+                if (Number.isFinite(available) && available > 0) {
+                    orderQuantityInput.max = String(available);
+                } else {
+                    orderQuantityInput.removeAttribute('max');
+                }
+                orderModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+                updateOrderModalSummary();
+                setTimeout(function () {
+                    orderQuantityInput.focus();
+                    orderQuantityInput.select();
+                }, 0);
+            }
+
+            function closeOrderModal() {
+                if (!orderModal) {
+                    return;
+                }
+                orderModal.classList.remove('visible');
+                document.body.style.overflow = '';
+                activeOrderItem = null;
+                if (orderForm) {
+                    orderForm.reset();
+                }
+                if (orderQuantityInput) {
+                    orderQuantityInput.value = '';
+                    orderQuantityInput.removeAttribute('max');
+                }
+                if (orderProductName) {
+                    orderProductName.textContent = '';
+                }
+                if (orderSeller) {
+                    orderSeller.textContent = '';
+                }
+                if (orderQuantityLine) {
+                    orderQuantityLine.textContent = '';
+                }
+                if (orderTotalAmount) {
+                    orderTotalAmount.textContent = '';
+                }
+                if (orderCashNote) {
+                    orderCashNote.textContent = '';
+                }
+            }
+
+            function getCart() {
+                const stored = localStorage.getItem(cartKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(cartKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(sessionStored);
+                    if (Array.isArray(parsed)) {
+                        localStorage.setItem(cartKey, sessionStored);
+                        return parsed;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveCart(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(cartKey, serialized);
+                sessionStorage.setItem(cartKey, serialized);
+            }
+
+            function loadFarmerOrders(username) {
+                if (!username) {
+                    return [];
+                }
+                const key = `farmerOrders_${username}`;
+                const localStored = localStorage.getItem(key);
+                if (localStored) {
+                    try {
+                        const parsedLocal = JSON.parse(localStored);
+                        if (Array.isArray(parsedLocal)) {
+                            return parsedLocal;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(key);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        localStorage.setItem(key, sessionStored);
+                        return parsedSession;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveFarmerOrders(username, orders) {
+                if (!username) {
+                    return;
+                }
+                const key = `farmerOrders_${username}`;
+                const serialized = JSON.stringify(orders);
+                localStorage.setItem(key, serialized);
+                sessionStorage.setItem(key, serialized);
+            }
+
+            function recordFarmerOrder(item, quantityValue, buyerInfo, deliveryInfo) {
+                if (!item || !item.farmerName) {
+                    return;
+                }
+                const orders = loadFarmerOrders(item.farmerName);
+                const unitLabel = formatUnit(item.unit);
+                const quantityLabel = unitLabel ? `${quantityValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })} ${unitLabel.toLowerCase()}` : quantityValue.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+                const priceValue = Number.isFinite(item.price) ? item.price : 0;
+                const totalAmount = priceValue * quantityValue;
+                const buyerName = buyerInfo && buyerInfo.fullName ? buyerInfo.fullName : '';
+                const buyerLabel = buyerName ? `Deliver to ${buyerName}` : 'Pending delivery';
+                const destination = deliveryInfo && deliveryInfo.city ? ` • ${deliveryInfo.city}` : '';
+                const orderEntry = {
+                    id: `order_${Date.now()}_${Math.floor(Math.random() * 10000)}`,
+                    label: `${item.name} • ${quantityLabel} • ${buyerLabel}${destination}`,
+                    status: 'Pending',
+                    productName: item.name,
+                    quantity: quantityValue,
+                    unit: item.unit || '',
+                    pricePerUnit: priceValue,
+                    totalAmount: totalAmount,
+                    buyerName: buyerName,
+                    buyerPhone: buyerInfo && buyerInfo.phone ? buyerInfo.phone : '',
+                    buyerType: 'Salesman',
+                    buyerAccount: salesmanAccount && salesmanAccount.username ? salesmanAccount.username : '',
+                    delivery: deliveryInfo || {},
+                    createdAt: new Date().toISOString()
+                };
+                orders.push(orderEntry);
+                saveFarmerOrders(item.farmerName, orders);
+                return orderEntry;
+            }
+
+            function updateCartCount() {
+                const items = getCart();
+                const total = items.reduce(function (sum, entry) {
+                    const quantityValue = Number(entry && entry.quantity);
+                    if (!Number.isFinite(quantityValue)) {
+                        return sum;
+                    }
+                    return sum + quantityValue;
+                }, 0);
+                if (cartCount) {
+                    cartCount.textContent = String(total);
+                }
+            }
+
+            function renderInventory() {
+                marketProducts.innerHTML = '';
+                const itemsToRender = getFilteredInventory();
+                if (!itemsToRender.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.textContent = searchQuery ? 'No products match your search.' : 'No farmer products are available at the moment.';
+                    marketProducts.appendChild(empty);
+                    return;
+                }
+                itemsToRender.forEach(function (item) {
+                    const card = document.createElement('article');
+                    card.className = 'product-card';
+
+                    const header = document.createElement('div');
+                    header.className = 'product-header';
+
+                    const titleWrap = document.createElement('div');
+                    titleWrap.className = 'product-title';
+
+                    const title = document.createElement('h3');
+                    title.textContent = item.name;
+                    titleWrap.appendChild(title);
+
+                    const farmerLabel = document.createElement('span');
+                    farmerLabel.className = 'product-farmer';
+                    farmerLabel.textContent = `Farmer: ${item.farmerName}`;
+                    titleWrap.appendChild(farmerLabel);
+
+                    header.appendChild(titleWrap);
+
+                    const priceLabel = document.createElement('div');
+                    priceLabel.className = 'product-price';
+                    const unitLabel = formatUnit(item.unit);
+                    const priceValue = Number.isFinite(item.price) ? item.price : 0;
+                    priceLabel.textContent = unitLabel ? `${currencyFormatter.format(priceValue)} per ${unitLabel}` : currencyFormatter.format(priceValue);
+                    header.appendChild(priceLabel);
+
+                    const productId = item && item.productId ? item.productId : createProductId(item);
+                    const liked = likedProductIds.has(productId);
+
+                    const meta = document.createElement('div');
+                    meta.className = 'product-meta';
+
+                    const quantityValue = Number.isFinite(item.quantity) ? item.quantity : 0;
+                    const quantitySpan = document.createElement('span');
+                    quantitySpan.textContent = unitLabel ? `Available: ${quantityValue} ${unitLabel}` : `Available: ${quantityValue}`;
+                    meta.appendChild(quantitySpan);
+
+                    if (item.minimumOrder) {
+                        const minimumSpan = document.createElement('span');
+                        minimumSpan.textContent = `Minimum order: ${item.minimumOrder}`;
+                        meta.appendChild(minimumSpan);
+                    }
+
+                    if (item.location) {
+                        const locationSpan = document.createElement('span');
+                        locationSpan.textContent = item.location;
+                        meta.appendChild(locationSpan);
+                    }
+
+                    if (item.harvestDate) {
+                        const harvested = new Date(item.harvestDate);
+                        if (!Number.isNaN(harvested.getTime())) {
+                            const harvestSpan = document.createElement('span');
+                            harvestSpan.textContent = `Harvested: ${harvested.toLocaleDateString('en-IN', { dateStyle: 'medium' })}`;
+                            meta.appendChild(harvestSpan);
+                        }
+                    }
+
+                    if (item.category) {
+                        const categorySpan = document.createElement('span');
+                        categorySpan.textContent = `Category: ${item.category}`;
+                        meta.appendChild(categorySpan);
+                    }
+
+                    if (item.quality) {
+                        const qualitySpan = document.createElement('span');
+                        qualitySpan.textContent = `Quality: ${item.quality}`;
+                        meta.appendChild(qualitySpan);
+                    }
+
+                    const description = document.createElement('p');
+                    description.className = 'product-description';
+                    description.textContent = item.description ? item.description : 'No description provided.';
+
+                    const actions = document.createElement('div');
+                    actions.className = 'product-actions';
+
+                    const likeButton = document.createElement('button');
+                    likeButton.type = 'button';
+                    likeButton.className = 'like-button';
+                    likeButton.dataset.action = 'like';
+                    likeButton.dataset.productId = productId;
+                    updateLikeButtonState(likeButton, liked);
+
+                    const actionButton = document.createElement('button');
+                    actionButton.className = 'buy-button';
+                    actionButton.type = 'button';
+                    actionButton.dataset.action = 'buy';
+                    actionButton.dataset.productId = productId;
+                    actionButton.textContent = 'Buy Product';
+
+                    actions.appendChild(likeButton);
+                    actions.appendChild(actionButton);
+
+                    card.appendChild(header);
+                    card.appendChild(meta);
+                    card.appendChild(description);
+                    card.appendChild(actions);
+                    marketProducts.appendChild(card);
+                });
+            }
+
+            function findProductById(productId) {
+                if (!productId) {
+                    return null;
+                }
+                const targetId = String(productId);
+                for (let index = 0; index < marketInventory.length; index += 1) {
+                    const entry = marketInventory[index];
+                    if (entry && entry.productId === targetId) {
+                        return entry;
+                    }
+                }
+                return null;
+            }
+
+            function handlePurchase(productId) {
+                const item = findProductById(productId);
+                if (!item) {
+                    return;
+                }
+                if (!orderModal || !orderForm || !orderQuantityInput) {
+                    const input = prompt('Enter quantity to purchase', '1');
+                    if (input === null) {
+                        return;
+                    }
+                    const quantityValue = Number(input);
+                    if (!Number.isFinite(quantityValue) || quantityValue <= 0) {
+                        alert('Enter a valid quantity.');
+                        return;
+                    }
+                    if (Number.isFinite(item.quantity) && item.quantity > 0 && quantityValue > item.quantity) {
+                        alert('Requested quantity exceeds availability.');
+                        return;
+                    }
+                    const cartFallback = getCart();
+                    cartFallback.push({
+                        farmer: item.farmerName,
+                        productName: item.name,
+                        quantity: quantityValue,
+                        unit: item.unit,
+                        price: item.price
+                    });
+                    saveCart(cartFallback);
+                    updateCartCount();
+                    alert('Product added to cart.');
+                    return;
+                }
+                showOrderModal(item);
+            }
+
+            if (orderQuantityInput) {
+                orderQuantityInput.addEventListener('input', updateOrderModalSummary);
+                orderQuantityInput.addEventListener('change', updateOrderModalSummary);
+            }
+
+            if (orderModalClose) {
+                orderModalClose.addEventListener('click', function () {
+                    closeOrderModal();
+                });
+            }
+
+            if (orderCancelButton) {
+                orderCancelButton.addEventListener('click', function () {
+                    closeOrderModal();
+                });
+            }
+
+            if (orderModal) {
+                orderModal.addEventListener('click', function (event) {
+                    if (event.target === orderModal) {
+                        closeOrderModal();
+                    }
+                });
+            }
+
+            if (orderForm) {
+                orderForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    if (!activeOrderItem || !orderQuantityInput || !orderFullName || !orderPhone || !orderAddress || !orderCity || !orderPin) {
+                        return;
+                    }
+                    const quantityValue = Number(orderQuantityInput.value);
+                    if (!Number.isFinite(quantityValue) || quantityValue <= 0) {
+                        alert('Enter a valid quantity.');
+                        return;
+                    }
+                    const available = Number(activeOrderItem.quantity);
+                    if (Number.isFinite(available) && available > 0 && quantityValue > available) {
+                        alert('Requested quantity exceeds availability.');
+                        return;
+                    }
+                    const fullName = orderFullName.value.trim();
+                    const phone = orderPhone.value.trim();
+                    const address = orderAddress.value.trim();
+                    const city = orderCity.value.trim();
+                    const pin = orderPin.value.trim();
+                    if (!fullName || !phone || !address || !city || !pin) {
+                        alert('Please complete the required delivery fields.');
+                        return;
+                    }
+                    const instructions = orderInstructions ? orderInstructions.value.trim() : '';
+                    const deliveryDetails = {
+                        fullName: fullName,
+                        phone: phone,
+                        address: address,
+                        city: city,
+                        pinCode: pin,
+                        instructions: instructions
+                    };
+                    const buyerInfo = {
+                        fullName: fullName,
+                        phone: phone
+                    };
+                    const recordedOrder = recordFarmerOrder(activeOrderItem, quantityValue, buyerInfo, deliveryDetails);
+                    const cart = getCart();
+                    cart.push({
+                        farmer: activeOrderItem.farmerName,
+                        productName: activeOrderItem.name,
+                        quantity: quantityValue,
+                        unit: activeOrderItem.unit,
+                        price: activeOrderItem.price,
+                        totalAmount: Number.isFinite(activeOrderItem.price) ? activeOrderItem.price * quantityValue : 0,
+                        orderId: recordedOrder && recordedOrder.id ? recordedOrder.id : '',
+                        delivery: deliveryDetails
+                    });
+                    saveCart(cart);
+                    updateCartCount();
+                    closeOrderModal();
+                    alert('Order placed successfully.');
+                });
+            }
+
+            loadInventory();
+            renderInventory();
+            updateCartCount();
+
+            if (productSearchInput) {
+                productSearchInput.addEventListener('input', function (event) {
+                    searchQuery = normalizeText(event.target.value);
+                    renderInventory();
+                });
+            }
+
+            if (marketProducts) {
+                marketProducts.addEventListener('click', function (event) {
+                    const target = event.target;
+                    if (!(target instanceof HTMLButtonElement)) {
+                        return;
+                    }
+                    const action = target.dataset.action;
+                    if (action === 'like') {
+                        const productId = target.dataset.productId;
+                        if (!productId) {
+                            return;
+                        }
+                        const currentlyLiked = likedProductIds.has(productId);
+                        if (currentlyLiked) {
+                            likedProductIds.delete(productId);
+                        } else {
+                            likedProductIds.add(productId);
+                        }
+                        saveLikes(Array.from(likedProductIds));
+                        updateLikeButtonState(target, !currentlyLiked);
+                        return;
+                    }
+                    if (action === 'buy') {
+                        const productId = target.dataset.productId;
+                        if (!productId) {
+                            return;
+                        }
+                        handlePurchase(productId);
+                    }
+                });
+            }
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.href = 'salesman-panel.html';
+                });
+            }
+        }
+    </script>
+</body>
+</html>

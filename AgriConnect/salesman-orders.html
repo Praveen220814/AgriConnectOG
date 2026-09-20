@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmers Orders</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.6), transparent 42%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.55), transparent 38%),
+                #f5f7f0;
+            color: #2c3a1c;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(960px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 26px 32px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(233, 243, 212, 0.92));
+            border-radius: 28px;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 22px 42px rgba(71, 94, 57, 0.16);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-logo {
+            font-size: 40px;
+            line-height: 1;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #253218;
+        }
+
+        .toolbar-title p {
+            margin: 6px 0 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #536632;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbe7c6, #f8d7aa);
+            font-size: 14px;
+            font-weight: 600;
+            color: #3a2f1b;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(58, 47, 27, 0.2);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(58, 47, 27, 0.24);
+        }
+
+        .orders-card {
+            padding: 34px;
+            border-radius: 32px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 26px 46px rgba(71, 94, 57, 0.16);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .orders-card h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #253218;
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .order-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 24px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.96), rgba(253, 245, 214, 0.96));
+            border: 1px solid rgba(194, 208, 140, 0.45);
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.14);
+            width: 100%;
+        }
+
+        .order-card span {
+            font-size: 12px;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: #5d6f39;
+            font-weight: 700;
+        }
+
+        .order-card strong {
+            font-size: 30px;
+            font-weight: 700;
+            color: #253218;
+        }
+
+        @media (max-width: 720px) {
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+            }
+
+            .toolbar-actions {
+                width: 100%;
+            }
+
+            .orders-card {
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">📋</span>
+                <div class="toolbar-title">
+                    <h1>Farmers Orders</h1>
+                    <p>Track every order status in one place</p>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button type="button" id="backButton">Back to Dashboard</button>
+                <button type="button" id="logoutButton">Logout</button>
+            </div>
+        </header>
+        <main class="orders-card">
+            <h2>Order Overview</h2>
+            <div class="orders-grid">
+                <button class="order-card" type="button">
+                    <span>Total Orders</span>
+                    <strong id="countTotal">0</strong>
+                </button>
+                <button class="order-card" type="button">
+                    <span>Pending</span>
+                    <strong id="countPending">0</strong>
+                </button>
+                <button class="order-card" type="button">
+                    <span>Confirmed</span>
+                    <strong id="countConfirmed">0</strong>
+                </button>
+                <button class="order-card" type="button">
+                    <span>Processing</span>
+                    <strong id="countProcessing">0</strong>
+                </button>
+                <button class="order-card" type="button">
+                    <span>Delivered</span>
+                    <strong id="countDelivered">0</strong>
+                </button>
+                <button class="order-card" type="button">
+                    <span>Cancelled</span>
+                    <strong id="countCancelled">0</strong>
+                </button>
+            </div>
+        </main>
+    </div>
+    <script>
+        const rawSalesman = sessionStorage.getItem('activeSalesman');
+        let salesmanAccount = null;
+        if (rawSalesman) {
+            try {
+                salesmanAccount = JSON.parse(rawSalesman);
+            } catch (error) {
+                salesmanAccount = null;
+            }
+        }
+        if (!salesmanAccount || !salesmanAccount.username) {
+            sessionStorage.removeItem('activeSalesman');
+            window.location.replace('index.html');
+        } else {
+            const backButton = document.getElementById('backButton');
+            const logoutButton = document.getElementById('logoutButton');
+            const countTotal = document.getElementById('countTotal');
+            const countPending = document.getElementById('countPending');
+            const countConfirmed = document.getElementById('countConfirmed');
+            const countProcessing = document.getElementById('countProcessing');
+            const countDelivered = document.getElementById('countDelivered');
+            const countCancelled = document.getElementById('countCancelled');
+
+            function normalizeStatus(value) {
+                if (!value) {
+                    return 'pending';
+                }
+                return String(value).trim().toLowerCase() || 'pending';
+            }
+
+            function getStoredOrdersForKey(key) {
+                const localStored = localStorage.getItem(key);
+                if (localStored) {
+                    try {
+                        const parsedLocal = JSON.parse(localStored);
+                        if (Array.isArray(parsedLocal)) {
+                            return parsedLocal;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(key);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        return parsedSession;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function collectSalesmanOrders() {
+                const keys = new Set();
+                const results = [];
+                for (let index = 0; index < localStorage.length; index += 1) {
+                    const key = localStorage.key(index);
+                    if (key && key.startsWith('farmerOrders_')) {
+                        keys.add(key);
+                    }
+                }
+                for (let index = 0; index < sessionStorage.length; index += 1) {
+                    const key = sessionStorage.key(index);
+                    if (key && key.startsWith('farmerOrders_')) {
+                        keys.add(key);
+                    }
+                }
+                keys.forEach(function (key) {
+                    const entries = getStoredOrdersForKey(key);
+                    entries.forEach(function (entry) {
+                        if (entry && entry.buyerAccount === salesmanAccount.username) {
+                            results.push(entry);
+                        }
+                    });
+                });
+                return results;
+            }
+
+            function computeOrderCounts(orders) {
+                const counts = {
+                    total: orders.length,
+                    pending: 0,
+                    confirmed: 0,
+                    processing: 0,
+                    delivered: 0,
+                    cancelled: 0
+                };
+                orders.forEach(function (order) {
+                    const status = normalizeStatus(order && order.status);
+                    if (status === 'confirmed') {
+                        counts.confirmed += 1;
+                    } else if (status === 'processing') {
+                        counts.processing += 1;
+                    } else if (status === 'delivered') {
+                        counts.delivered += 1;
+                    } else if (status === 'cancelled') {
+                        counts.cancelled += 1;
+                    } else {
+                        counts.pending += 1;
+                    }
+                });
+                return counts;
+            }
+
+            function refreshCounts() {
+                const orders = collectSalesmanOrders();
+                const counts = computeOrderCounts(orders);
+                if (countTotal) {
+                    countTotal.textContent = String(counts.total);
+                }
+                if (countPending) {
+                    countPending.textContent = String(counts.pending);
+                }
+                if (countConfirmed) {
+                    countConfirmed.textContent = String(counts.confirmed);
+                }
+                if (countProcessing) {
+                    countProcessing.textContent = String(counts.processing);
+                }
+                if (countDelivered) {
+                    countDelivered.textContent = String(counts.delivered);
+                }
+                if (countCancelled) {
+                    countCancelled.textContent = String(counts.cancelled);
+                }
+            }
+
+            refreshCounts();
+            window.addEventListener('storage', refreshCounts);
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.replace('salesman-panel.html');
+                });
+            }
+
+            function handleLogout() {
+                sessionStorage.removeItem('activeSalesman');
+                window.location.replace('index.html');
+            }
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', handleLogout);
+            }
+        }
+    </script>
+</body>
+</html>

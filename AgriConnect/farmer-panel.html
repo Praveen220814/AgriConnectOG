@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Dashboard</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.65), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.5), transparent 40%),
+                #f4f7fb;
+            color: #2f3e1d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 32px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(1160px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 36px;
+            background: linear-gradient(135deg, rgba(224, 240, 195, 0.95), rgba(254, 249, 231, 0.95));
+            border-radius: 28px;
+            box-shadow: 0 24px 48px rgba(71, 94, 57, 0.18);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-logo {
+            font-size: 36px;
+            line-height: 1;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .toolbar-title p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #4a5a2b;
+            font-weight: 600;
+        }
+
+        .toolbar-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #516331;
+        }
+
+        .toolbar-date {
+            padding: 8px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.4);
+        }
+
+        .toolbar button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbe7c6, #f8d7aa);
+            font-size: 14px;
+            font-weight: 600;
+            color: #3a2f1b;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(58, 47, 27, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .toolbar button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(58, 47, 27, 0.24);
+        }
+
+        .dashboard {
+            flex: 1;
+            display: flex;
+            align-items: stretch;
+            gap: 28px;
+            min-height: 0;
+        }
+
+        .sidebar-nav {
+            width: 260px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(235, 244, 214, 0.95));
+            padding: 36px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 36px;
+            border-radius: 32px;
+            box-shadow: 0 28px 52px rgba(71, 94, 57, 0.18);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
+        }
+
+        .nav-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-heading {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #7a8b55;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 14px;
+            background: transparent;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: left;
+            color: #2f3e1d;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link:focus,
+        .nav-link.active {
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            box-shadow: 0 12px 22px rgba(47, 62, 29, 0.2);
+            transform: translateX(4px);
+            outline: none;
+        }
+
+        .nav-link[data-action="logout"] {
+            color: #a23b3a;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .nav-label {
+            flex: 1;
+        }
+
+        .content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 36px;
+            box-shadow: 0 28px 52px rgba(47, 62, 29, 0.14);
+            backdrop-filter: blur(6px);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 24px 44px rgba(47, 62, 29, 0.12);
+            border: 1px solid rgba(194, 208, 140, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 15px;
+            color: #4a5a2b;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .metrics-card {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 28px;
+            border: none;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.9), rgba(253, 245, 214, 0.9));
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.18);
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .metrics-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 38px rgba(71, 94, 57, 0.2);
+        }
+
+        .metrics-label {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #6a7a3f;
+        }
+
+        .metrics-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2f3e1d;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .form-grid label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2f3e1d;
+        }
+
+        .form-grid input {
+            margin-top: 6px;
+            padding: 12px 14px;
+            border: 1px solid rgba(194, 208, 140, 0.7);
+            border-radius: 14px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 1px 2px rgba(47, 62, 29, 0.08);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-grid input:focus {
+            border-color: #6f8a2a;
+            box-shadow: 0 0 0 3px rgba(194, 208, 140, 0.35);
+            outline: none;
+        }
+
+        .card button[type="submit"] {
+            align-self: flex-start;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            font-size: 15px;
+            font-weight: 600;
+            color: #2f3e1d;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(47, 62, 29, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(47, 62, 29, 0.24);
+        }
+
+        .product-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 24px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.95), rgba(253, 245, 214, 0.95));
+            box-shadow: 0 20px 38px rgba(71, 94, 57, 0.18);
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+        }
+
+        .product-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .product-details span:first-child {
+            font-size: 16px;
+        }
+
+        .product-details span:last-child {
+            font-size: 14px;
+            color: #4a5a2b;
+            font-weight: 500;
+        }
+
+        .product-action {
+            border: none;
+            background: linear-gradient(135deg, rgba(255, 218, 193, 0.95), rgba(255, 211, 203, 0.95));
+            color: #a23b3a;
+            border-radius: 14px;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 14px 26px rgba(162, 59, 58, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px rgba(162, 59, 58, 0.24);
+        }
+
+        .product-list li.empty {
+            justify-content: center;
+            color: #4a5a2b;
+            background: rgba(248, 251, 233, 0.9);
+            box-shadow: none;
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+        }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(248, 251, 233, 0.95), rgba(227, 242, 193, 0.9));
+            font-size: 14px;
+            font-weight: 600;
+            color: #2f3e1d;
+            box-shadow: 0 12px 24px rgba(71, 94, 57, 0.14);
+            border: 1px solid rgba(194, 208, 140, 0.35);
+        }
+
+        .profile-item span:last-child {
+            color: #4a5a2b;
+        }
+
+        .orders-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .orders-list li {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+            padding: 20px 24px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(219, 234, 211, 0.95), rgba(248, 243, 212, 0.95));
+            font-size: 14px;
+            font-weight: 600;
+            color: #2f3e1d;
+            border: 1px solid rgba(194, 208, 140, 0.35);
+            box-shadow: 0 16px 30px rgba(71, 94, 57, 0.16);
+        }
+
+        .order-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .order-entry-details {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .order-entry-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f2b12;
+        }
+
+        .order-entry-subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5a2b;
+        }
+
+        .order-entry-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+            text-align: right;
+        }
+
+        .order-amount {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2f3e1d;
+        }
+
+        .order-timestamp {
+            font-size: 13px;
+            font-weight: 500;
+            color: #5b6d38;
+        }
+
+        .order-status-badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .order-status-pending {
+            background: rgba(47, 122, 49, 0.12);
+            color: #2f7a31;
+        }
+
+        .order-status-confirmed {
+            background: rgba(36, 86, 198, 0.14);
+            color: #2d57c4;
+        }
+
+        .order-status-processing {
+            background: rgba(208, 152, 54, 0.16);
+            color: #9d6205;
+        }
+
+        .order-status-delivered {
+            background: rgba(47, 122, 49, 0.2);
+            color: #22551f;
+        }
+
+        .order-status-cancelled {
+            background: rgba(162, 59, 58, 0.16);
+            color: #a23b3a;
+        }
+
+        .order-entry-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-entry-actions button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(224, 240, 195, 0.9), rgba(253, 245, 214, 0.9));
+            font-size: 13px;
+            font-weight: 600;
+            color: #2f3e1d;
+            cursor: pointer;
+            box-shadow: 0 12px 22px rgba(71, 94, 57, 0.14);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .order-entry-actions button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(71, 94, 57, 0.18);
+        }
+
+        .order-entry-actions button[data-status="Cancelled"] {
+            background: linear-gradient(135deg, rgba(255, 218, 193, 0.95), rgba(255, 211, 203, 0.95));
+            color: #a23b3a;
+            box-shadow: 0 12px 22px rgba(162, 59, 58, 0.14);
+        }
+
+        .order-entry-actions button[data-status="Cancelled"]:hover {
+            box-shadow: 0 16px 28px rgba(162, 59, 58, 0.18);
+        }
+
+        .orders-list li.empty {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #4a5a2b;
+            background: rgba(248, 251, 233, 0.9);
+            box-shadow: none;
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+        }
+
+        @media (max-width: 960px) {
+            body {
+                padding: 24px 16px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 24px;
+            }
+
+            .toolbar-meta {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+            }
+
+            .dashboard {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .sidebar-nav {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                gap: 16px;
+                position: static;
+            }
+
+            .nav-group {
+                flex: 1 1 220px;
+            }
+
+            .content {
+                padding: 28px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .toolbar-meta {
+                gap: 12px;
+            }
+
+            .content {
+                padding: 24px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Language Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ffffff, #f4f7fb);
+            padding: 40px;
+            border-radius: 32px;
+            width: min(600px, 90%);
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .modal-header {
+            margin-bottom: 32px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #2f3e1d;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .language-btn {
+            padding: 24px;
+            font-size: 20px;
+            font-weight: 700;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2f3e1d;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(71, 94, 57, 0.15);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .language-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.22);
+            background: linear-gradient(135deg, #c2d08c, #a8b878);
+        }
+
+        .language-btn.active {
+            outline: 3px solid #6f8a2a;
+            outline-offset: 4px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7a8b55;
+            padding: 8px;
+            line-height: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .language-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">🌾</span>
+                <div class="toolbar-title">
+                    <h1 data-i18n="farmer_dashboard">Farmer Dashboard</h1>
+                    <p data-i18n="empowering_farmers">Grow your business with real-time insights</p>
+                </div>
+            </div>
+            <div class="toolbar-meta">
+                <span class="toolbar-date" id="toolbarDate"></span>
+                <button class="toolbar-logout" type="button" data-action="logout" data-i18n="logout">Logout</button>
+            </div>
+        </header>
+        <main class="dashboard">
+            <nav class="sidebar-nav" aria-label="Farmer navigation">
+                <div class="nav-group">
+                    <p class="nav-heading" data-i18n="menu">Menu</p>
+                    <button class="nav-link" type="button" data-target="dashboardSection">
+                        <span class="nav-icon">📊</span>
+                        <span class="nav-label" data-i18n="dashboard">Dashboard</span>
+                    </button>
+                    <button class="nav-link" type="button" data-action="open-products-page">
+                        <span class="nav-icon">🧺</span>
+                        <span class="nav-label" data-i18n="products">My Products</span>
+                    </button>
+                    <button class="nav-link" type="button" data-action="open-add-product">
+                        <span class="nav-icon">➕</span>
+                        <span class="nav-label" data-i18n="add_product">Add Product</span>
+                    </button>
+                    <button class="nav-link" type="button" data-target="ordersSection">
+                        <span class="nav-icon">📦</span>
+                        <span class="nav-label" data-i18n="orders">Orders</span>
+                    </button>
+                </div>
+                <div class="nav-group">
+                    <p class="nav-heading" data-i18n="account">Account</p>
+                    <button class="nav-link" type="button" data-action="profile-page">
+                        <span class="nav-icon">👤</span>
+                        <span class="nav-label" data-i18n="profile">Profile</span>
+                    </button>
+                    <button class="nav-link" type="button" data-action="language">
+                        <span class="nav-icon">🌐</span>
+                        <span class="nav-label" data-i18n="language">Language</span>
+                    </button>
+                    <button class="nav-link" type="button" data-action="logout">
+                        <span class="nav-icon">🚪</span>
+                        <span class="nav-label" data-i18n="logout">Logout</span>
+                    </button>
+                </div>
+            </nav>
+            <div class="content">
+                <section class="card" id="dashboardSection">
+                    <h2 id="welcomeMessage"></h2>
+                    <p data-i18n="list_produce">List your fresh produce for sale</p>
+                    <div class="metrics-grid" aria-label="Farm performance overview">
+                        <button class="metrics-card" type="button">
+                            <span class="metrics-label" data-i18n="total_products">Total Products</span>
+                            <span class="metrics-value" id="summaryTotalProducts">0</span>
+                        </button>
+                        <button class="metrics-card" type="button">
+                            <span class="metrics-label" data-i18n="active_products">Active Products</span>
+                            <span class="metrics-value" id="summaryActiveProducts">0</span>
+                        </button>
+                        <button class="metrics-card" type="button">
+                            <span class="metrics-label" data-i18n="pending_orders">Pending Orders</span>
+                            <span class="metrics-value" id="summaryPendingOrders">0</span>
+                        </button>
+                        <button class="metrics-card" type="button">
+                            <span class="metrics-label" data-i18n="delivered_orders">Delivered Orders</span>
+                            <span class="metrics-value" id="summaryDeliveredOrders">0</span>
+                        </button>
+                        <button class="metrics-card" type="button">
+                            <span class="metrics-label" data-i18n="cancelled_orders">Cancelled Orders</span>
+                            <span class="metrics-value" id="summaryCancelledOrders">0</span>
+                        </button>
+                    </div>
+                </section>
+                <section class="card" id="productsSection">
+                    <h2 data-i18n="your_products">Your Products</h2>
+                    <ul class="product-list" id="productList"></ul>
+                </section>
+                <section class="card" id="ordersSection">
+                    <h2 data-i18n="incoming_orders">Incoming Orders</h2>
+                    <ul class="orders-list" id="ordersList"></ul>
+                </section>
+            </div>
+        </main>
+    </div>
+    <div class="modal-overlay" id="languageModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeLanguageModal" aria-label="Close modal">&times;</button>
+            <div class="modal-header">
+                <h2 data-i18n="select_language">Select Your Language</h2>
+            </div>
+            <div class="language-grid">
+                <button class="language-btn" data-lang="ta">
+                    <span>தமிழ்</span>
+                    <span>Tamil</span>
+                </button>
+                <button class="language-btn active" data-lang="en">
+                    <span>English</span>
+                    <span>English</span>
+                </button>
+                <button class="language-btn" data-lang="te">
+                    <span>తెలుగు</span>
+                    <span>Telugu</span>
+                </button>
+                <button class="language-btn" data-lang="ml">
+                    <span>മലയാളം</span>
+                    <span>Malayalam</span>
+                </button>
+                <button class="language-btn" data-lang="kn">
+                    <span>ಕನ್ನಡ</span>
+                    <span>Kannada</span>
+                </button>
+                <button class="language-btn" data-lang="hi">
+                    <span>हिन्दी</span>
+                    <span>Hindi</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                dashboard: "Dashboard",
+                products: "My Products",
+                add_product: "Add Product",
+                orders: "Orders",
+                profile: "Profile",
+                language: "Language",
+                settings: "Settings",
+                logout: "Logout",
+                welcome: "Welcome",
+                farmer_dashboard: "Farmer Dashboard",
+                agri_connect: "AgriConnect",
+                empowering_farmers: "Grow your business with real-time insights",
+                dashboard_summary: "Dashboard Summary",
+                total_products: "Total Products",
+                active_products: "Active Products",
+                pending_orders: "Pending Orders",
+                delivered_orders: "Delivered Orders",
+                cancelled_orders: "Cancelled Orders",
+                your_products: "Your Products",
+                incoming_orders: "Incoming Orders",
+                select_language: "Select Your Language",
+                no_products: "No products found. Start by adding one!",
+                no_orders: "No orders yet.",
+                qty: "Qty",
+                buyer: "Buyer",
+                price: "Price",
+                stock: "Stock",
+                confirm_order: "Confirm Order",
+                start_processing: "Start Processing",
+                mark_delivered: "Mark Delivered",
+                cancel_order: "Cancel Order",
+                active: "Active",
+                inactive: "Inactive",
+                confirmed: "Confirmed",
+                processing: "Processing",
+                delivered: "Delivered",
+                cancelled: "Cancelled",
+                pending: "Pending",
+                remove: "Remove",
+                menu: "Menu",
+                account: "Account",
+                list_produce: "List your fresh produce for sale"
+            },
+            ta: {
+                dashboard: "டாஷ்போர்டு",
+                products: "எனது தயாரிப்புகள்",
+                add_product: "தயாரிப்பைச் சேர்",
+                orders: "ஆர்டர்கள்",
+                profile: "சுயவிவரம்",
+                language: "மொழி",
+                settings: "அமைப்புகள்",
+                logout: "வெளியேறு",
+                welcome: "வரவேற்கிறோம்",
+                farmer_dashboard: "விவசாயி டாஷ்போர்டு",
+                agri_connect: "அக்ரிகனெக்ட்",
+                empowering_farmers: "நிகழ்நேர நுண்ணறிவுடன் உங்கள் வணிகத்தை வளர்க்கவும்",
+                dashboard_summary: "டாஷ்போர்டு சுருக்கம்",
+                total_products: "மொத்த தயாரிப்புகள்",
+                active_products: "செயலில் உள்ள தயாரிப்புகள்",
+                pending_orders: "நிலுவையில் உள்ள ஆர்டர்கள்",
+                delivered_orders: "விநியோகிக்கப்பட்ட ஆர்டர்கள்",
+                cancelled_orders: "ரத்து செய்யப்பட்ட ஆர்டர்கள்",
+                your_products: "உங்கள் தயாரிப்புகள்",
+                incoming_orders: "வரும் ஆர்டர்கள்",
+                select_language: "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்",
+                no_products: "தயாரிப்புகள் எதுவும் இல்லை. ஒன்றைச் சேர்ப்பதன் மூலம் தொடங்கவும்!",
+                no_orders: "இன்னும் ஆர்டர்கள் இல்லை.",
+                qty: "அளவு",
+                buyer: "வாங்குபவர்",
+                price: "விலை",
+                stock: "இருப்பு",
+                confirm_order: "ஆர்டரை உறுதிப்படுத்தவும்",
+                start_processing: "செயலாக்கத்தைத் தொடங்கு",
+                mark_delivered: "விநியோகிக்கப்பட்டதாகக் குறிக்கவும்",
+                cancel_order: "ஆர்டரை ரத்துசெய்",
+                active: "செயலில்",
+                inactive: "செயலற்றது",
+                confirmed: "உறுதிப்படுத்தப்பட்டது",
+                processing: "செயலாக்கம்",
+                delivered: "விநியோகிக்கப்பட்டது",
+                cancelled: "ரத்து செய்யப்பட்டது",
+                pending: "நிலுவையில் உள்ளது",
+                remove: "அகற்று",
+                menu: "பட்டி",
+                account: "கணக்கு",
+                list_produce: "உங்கள் புதிய தயாரிப்புகளை விற்பனைக்கு பட்டியலிடுங்கள்"
+            },
+            te: {
+                dashboard: "డాష్‌బోర్డ్",
+                products: "నా ఉత్పత్తులు",
+                add_product: "ఉత్పత్తిని జోడించండి",
+                orders: "ఆర్డర్లు",
+                profile: "ప్రొఫైల్",
+                language: "భాష",
+                settings: "సెట్టింగ్‌లు",
+                logout: "లాగ్ అవుట్",
+                welcome: "స్వాగతం",
+                farmer_dashboard: "రైతు డాష్‌బోర్డ్",
+                agri_connect: "అగ్రి కనెక్ట్",
+                empowering_farmers: "నిజ-സമయ అంతర్దృష్టులతో మీ వ్యాపారాన్ని పెంచుకోండి",
+                dashboard_summary: "డాష్‌బోర్డ్ సారాంశం",
+                total_products: "మొత్తం ఉత్పత్తులు",
+                active_products: "క్రియాశీల ఉత్పత్తులు",
+                pending_orders: "పెండింగ్‌లో ఉన్న ఆర్డర్లు",
+                delivered_orders: "పంపిణీ చేయబడిన ఆర్డర్లు",
+                cancelled_orders: "రద్దు చేయబడిన ఆర్డర్లు",
+                your_products: "మీ ఉత్పత్తులు",
+                incoming_orders: "వస్తున్న ఆర్డర్లు",
+                select_language: "మీ భాషను ఎంచుకోండి",
+                no_products: "ఉత్పత్తులేవీ కనుగొనబడలేదు. ఒకదాన్ని జోడించడం ద్వారా ప్రారంభించండి!",
+                no_orders: "ಇನ್ನೂ ಆರ್డర్లు లేవు.",
+                qty: "పరిమాణం",
+                buyer: "కొనుగోలుదారు",
+                price: "ధర",
+                stock: "స్టాక్",
+                confirm_order: "ఆర్డర్ నిర్ధారించండి",
+                start_processing: "ప్రాసెసింగ్ ప్రారంభించండి",
+                mark_delivered: "పంపిణీ చేసినట్లు గుర్తించండి",
+                cancel_order: "ఆర్డర్ రద్దు చేయండి",
+                active: "క్రియాశీలం",
+                inactive: "నిష్క్రియం",
+                confirmed: "నిర్ధారించబడింది",
+                processing: "ప్రాసెసింగ్‌లో ఉంది",
+                delivered: "పంపిణీ చేయబడింది",
+                cancelled: "రద్దు చేయబడింది",
+                pending: "పెండింగ్‌లో ఉంది",
+                remove: "తొలగించు",
+                menu: "మెనూ",
+                account: "ఖాతా",
+                list_produce: "అమ్మకం కోసం మీ తాజా ఉత్పత్తులను జాబితా చేయండి"
+            },
+            hi: {
+                dashboard: "डैशबोर्ड",
+                products: "मेरे उत्पाद",
+                add_product: "उत्पाद जोड़ें",
+                orders: "ऑर्डर",
+                profile: "प्रोफाइल",
+                language: "भाषा",
+                settings: "सेटिंग्स",
+                logout: "लॉग आउट",
+                welcome: "स्वागत है",
+                farmer_dashboard: "किसान डैशबोर्ड",
+                agri_connect: "एग्रीकनेक्ट",
+                empowering_farmers: "वास्तविक समय की जानकारी के साथ अपना व्यवसाय बढ़ाएं",
+                dashboard_summary: "डैशबोर्ड सारांश",
+                total_products: "कुल उत्पाद",
+                active_products: "सक्रिय उत्पाद",
+                pending_orders: "लंबित ऑर्डर",
+                delivered_orders: "डिलीवर किए गए ऑर्डर",
+                cancelled_orders: "रद्द किए गए ऑर्डर",
+                your_products: "आपके उत्पाद",
+                incoming_orders: "आने वाले ऑर्डर",
+                select_language: "अपनी भाषा चुनें",
+                no_products: "कोई उत्पाद नहीं मिला। एक जोड़कर शुरू करें!",
+                no_orders: "अभी तक कोई ऑर्डर नहीं है।",
+                qty: "मात्रा",
+                buyer: "खरीदार",
+                price: "कीमत",
+                stock: "स्टॉक",
+                confirm_order: "ऑर्डर की पुष्टि करें",
+                start_processing: "प्रोसेसिंग शुरू करें",
+                mark_delivered: "डिलीवर के रूप में चिह्नित करें",
+                cancel_order: "ऑर्डर रद्द करें",
+                active: "सक्रिय",
+                inactive: "निष्क्रिय",
+                confirmed: "पुष्ट",
+                processing: "प्रोसेसिंग",
+                delivered: "डिलीवर किया गया",
+                cancelled: "रद्द",
+                pending: "लंबित",
+                remove: "हटाएँ",
+                menu: "मेनू",
+                account: "खाता",
+                list_produce: "बिक्री के लिए अपनी ताजा उपज सूचीबद्ध करें"
+            },
+            ml: {
+                dashboard: "ഡാഷ്ബോർഡ്",
+                products: "എന്റെ ഉൽപ്പന്നങ്ങൾ",
+                add_product: "ഉൽപ്പന്നം ചേർക്കുക",
+                orders: "ഓർഡറുകൾ",
+                profile: "പ്രൊഫൈൽ",
+                language: "ഭാഷ",
+                settings: "ക്രമീകരണങ്ങൾ",
+                logout: "ലോഗൗട്ട്",
+                welcome: "സ്വാഗതം",
+                farmer_dashboard: "കർഷക ഡാഷ്ബോർഡ്",
+                agri_connect: "അഗ്രികണക്ട്",
+                empowering_farmers: "തത്സമയ വിവരങ്ങളിലൂടെ നിങ്ങളുടെ ബിസിനസ്സ് വളർത്തുക",
+                dashboard_summary: "ഡാഷ്ബോർഡ് സംഗ്രഹം",
+                total_products: "ആകെ ഉൽപ്പന്നങ്ങൾ",
+                active_products: "സജീവ ഉൽപ്പന്നങ്ങൾ",
+                pending_orders: "തീർപ്പാക്കാത്ത ഓർഡറുകൾ",
+                delivered_orders: "ഡെലിവർ ചെയ്ത ഓർഡറുകൾ",
+                cancelled_orders: "റദ്ദാക്കിയ ഓർഡറുകൾ",
+                your_products: "നിങ്ങളുടെ ഉൽപ്പന്നങ്ങൾ",
+                incoming_orders: "വരുന്ന ഓർഡറുകൾ",
+                select_language: "നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക",
+                no_products: "ഉൽപ്പന്നങ്ങളൊന്നും കണ്ടെത്തിയില്ല. ഒരെണ്ണം ചേർത്ത് തുടങ്ങൂ!",
+                no_orders: "ഓർഡറുകളൊന്നുമില്ല.",
+                qty: "അളവ്",
+                buyer: "വാങ്ങുന്നയാൾ",
+                price: "വില",
+                stock: "സ്റ്റോക്ക്",
+                confirm_order: "ഓർഡർ സ്ഥിരീകരിക്കുക",
+                start_processing: "പ്രോസസ്സിംഗ് തുടങ്ങുക",
+                mark_delivered: "ഡെലിവർ ചെയ്തതായി അടയാളപ്പെടുത്തുക",
+                cancel_order: "ഓർഡർ റദ്ദാക്കുക",
+                active: "സജീവം",
+                inactive: "നിഷ്ക്രിയം",
+                confirmed: "സ്ഥിരീകരിച്ചു",
+                processing: "പ്രോസസ്സിംഗിൽ",
+                delivered: "ഡെലിവർ ചെയ്തു",
+                cancelled: "റദ്ദാക്കി",
+                pending: "തീർപ്പാക്കാത്തവ",
+                remove: "നീക്കം ചെയ്യുക",
+                menu: "മെനു",
+                account: "അക്കൗണ്ട്",
+                list_produce: "നിങ്ങളുടെ ഫ്രഷ് ഉൽപ്പന്നങ്ങൾ വിൽപ്പനയ്ക്കായി ചേർക്കുക"
+            },
+            kn: {
+                dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                products: "ನನ್ನ ಉತ್ಪನ್ನಗಳು",
+                add_product: "ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ",
+                orders: "ಆರ್ಡರ್‌ಗಳು",
+                profile: "ಪ್ರೊಫೈಲ್",
+                language: "ಭಾಷೆ",
+                settings: "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+                logout: "ಲಾಗ್‌ಔಟ್",
+                welcome: "ಸ್ವಾಗತ",
+                farmer_dashboard: "ರೈತ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                agri_connect: "ಅಗ್ರಿಕನೆಕ್ಟ್",
+                empowering_farmers: "ನೈಜ-ಸಮಯದ ಒಳನೋಟಗಳೊಂದಿಗೆ ನಿಮ್ಮ ವ್ಯವಹಾರವನ್ನು ಬೆಳೆಸಿಕೊಳ್ಳಿ",
+                dashboard_summary: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಸಾರಾಂಶ",
+                total_products: "ಒಟ್ಟು ಉತ್ಪನ್ನಗಳು",
+                active_products: "ಸಕ್ರಿಯ ಉತ್ಪನ್ನಗಳು",
+                pending_orders: "ಬಾಕಿ ಇರುವ ಆರ್ಡರ್‌ಗಳು",
+                delivered_orders: "ತಲುಪಿಸಲಾದ ಆರ್ಡರ್‌ಗಳು",
+                cancelled_orders: "ರದ್ದಾದ ಆರ್ಡರ್‌ಗಳು",
+                your_products: "ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳು",
+                incoming_orders: "ಬರುವ ಆರ್ಡರ್‌ಗಳು",
+                select_language: "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆರಿಸಿ",
+                no_products: "ಯಾವುದೇ ಉತ್ಪನ್ನಗಳು ಕಂಡುಬಂದಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸುವ ಮೂಲಕ ಪ್ರಾರಂಭಿಸಿ!",
+                no_orders: "ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ.",
+                qty: "ಪ್ರಮಾಣ",
+                buyer: "ಖರೀದಿದಾರ",
+                price: "ಬೆಲೆ",
+                stock: "ದಾಸ್ತಾನು",
+                confirm_order: "ಆರ್ಡರ್ ಖಚಿತಪಡಿಸಿ",
+                start_processing: "ಪ್ರಕ್ರಿಯೆ ಪ್ರಾರಂಭಿಸಿ",
+                mark_delivered: "ತಲುಪಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ",
+                cancel_order: "ಆರ್ಡರ್ ರದ್ದುಗೊಳಿಸಿ",
+                active: "ಸಕ್ರಿಯ",
+                inactive: "ನಿಷ್ಕ್ರಿಯ",
+                confirmed: "ಖಚಿತಪಡಿಸಲಾಗಿದೆ",
+                processing: "ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿದೆ",
+                delivered: "ತಲುಪಿಸಲಾಗಿದೆ",
+                cancelled: "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+                pending: "ಬಾಕಿ ಇದೆ",
+                remove: "ತೆಗೆದುಹಾಕಿ",
+                menu: "ಮೆನು",
+                account: "ಖಾತೆ",
+                list_produce: "ಮಾರಾಟಕ್ಕಾಗಿ ನಿಮ್ಮ ತಾಜಾ ಉತ್ಪನ್ನಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಿ"
+            }
+        };
+
+        let currentLang = sessionStorage.getItem('farmerLang') || 'en';
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            sessionStorage.setItem('farmerLang', lang);
+            
+            const trans = translations[lang] || translations['en'];
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (trans[key]) {
+                    el.textContent = trans[key];
+                }
+            });
+
+            // Update welcome message dynamically
+            if (farmerData && farmerData.username) {
+                const welcomeMessage = document.getElementById('welcomeMessage');
+                if (welcomeMessage) {
+                    welcomeMessage.textContent = `${trans.welcome}, ${farmerData.username}`;
+                }
+            }
+
+            // Re-render products and orders to apply language changes
+            if (typeof renderProducts === 'function') renderProducts();
+            if (typeof renderOrders === 'function') renderOrders();
+        }
+
+        const rawFarmer = sessionStorage.getItem('activeFarmer');
+        let farmerData = null;
+        if (rawFarmer) {
+            try {
+                farmerData = JSON.parse(rawFarmer);
+            } catch (error) {
+                farmerData = null;
+            }
+        }
+        if (!farmerData || !farmerData.username) {
+            sessionStorage.removeItem('activeFarmer');
+            window.location.replace('index.html');
+        } else {
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            const navLinks = document.querySelectorAll('.nav-link[data-target]');
+            const logoutButtons = document.querySelectorAll('[data-action="logout"]');
+            const addProductButton = document.querySelector('[data-action="open-add-product"]');
+            const productsPageButton = document.querySelector('[data-action="open-products-page"]');
+            const productList = document.getElementById('productList');
+            const ordersList = document.getElementById('ordersList');
+            const profilePageButton = document.querySelector('[data-action="profile-page"]');
+            const languageButton = document.querySelector('[data-action="language"]');
+            const languageModal = document.getElementById('languageModal');
+            const closeLanguageModal = document.getElementById('closeLanguageModal');
+            const languageBtns = document.querySelectorAll('.language-btn');
+            const toolbarDate = document.getElementById('toolbarDate');
+            const summaryTotalProducts = document.getElementById('summaryTotalProducts');
+            const summaryActiveProducts = document.getElementById('summaryActiveProducts');
+            const summaryPendingOrders = document.getElementById('summaryPendingOrders');
+            const summaryDeliveredOrders = document.getElementById('summaryDeliveredOrders');
+            const summaryCancelledOrders = document.getElementById('summaryCancelledOrders');
+            const productKey = `farmerProducts_${farmerData.username}`;
+            const ordersKey = `farmerOrders_${farmerData.username}`;
+            const currencyFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+            const dateFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+            let activeNavLink = null;
+
+            if (toolbarDate) {
+                toolbarDate.textContent = dateFormatter.format(new Date());
+            }
+
+            function getProducts() {
+                const stored = localStorage.getItem(productKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(productKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(sessionStored);
+                    if (Array.isArray(parsed)) {
+                        localStorage.setItem(productKey, sessionStored);
+                        return parsed;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveProducts(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(productKey, serialized);
+                sessionStorage.setItem(productKey, serialized);
+            }
+
+            function updateSummary() {
+                if (!summaryTotalProducts || !summaryActiveProducts || !summaryPendingOrders || !summaryDeliveredOrders || !summaryCancelledOrders) {
+                    return;
+                }
+                const items = getProducts();
+                const orders = getOrders();
+                const totalProducts = items.length;
+                const activeProducts = items.length;
+                const pendingOrdersCount = orders.reduce(function (total, order) {
+                    const status = order && order.status ? String(order.status).toLowerCase() : 'pending';
+                    return status === 'pending' ? total + 1 : total;
+                }, 0);
+                const deliveredOrdersCount = orders.reduce(function (total, order) {
+                    const status = order && order.status ? String(order.status).toLowerCase() : '';
+                    return status === 'delivered' ? total + 1 : total;
+                }, 0);
+                const cancelledOrdersCount = orders.reduce(function (total, order) {
+                    const status = order && order.status ? String(order.status).toLowerCase() : '';
+                    return status === 'cancelled' ? total + 1 : total;
+                }, 0);
+                summaryTotalProducts.textContent = String(totalProducts);
+                summaryActiveProducts.textContent = String(activeProducts);
+                summaryPendingOrders.textContent = String(pendingOrdersCount);
+                summaryDeliveredOrders.textContent = String(deliveredOrdersCount);
+                summaryCancelledOrders.textContent = String(cancelledOrdersCount);
+            }
+
+            function renderProducts() {
+                const items = getProducts();
+                productList.innerHTML = '';
+                if (!items.length) {
+                    const emptyItem = document.createElement('li');
+                    emptyItem.className = 'empty';
+                    emptyItem.textContent = translations[currentLang].no_products;
+                    productList.appendChild(emptyItem);
+                    updateSummary();
+                    return;
+                }
+                items.forEach(function (item, index) {
+                    const listItem = document.createElement('li');
+                    const details = document.createElement('div');
+                    const nameSpan = document.createElement('span');
+                    const metaSpan = document.createElement('span');
+                    const actionButton = document.createElement('button');
+                    const quantityValue = Number(item.quantity);
+                    const priceValue = Number(item.price);
+                    const safeQuantity = Number.isFinite(quantityValue) ? quantityValue : 0;
+                    const safePrice = Number.isFinite(priceValue) ? priceValue : 0;
+                    details.className = 'product-details';
+                    nameSpan.textContent = item.name;
+                    metaSpan.textContent = `${safeQuantity} units • ${currencyFormatter.format(safePrice)}`;
+                    actionButton.className = 'product-action';
+                    actionButton.type = 'button';
+                    actionButton.dataset.index = String(index);
+                    actionButton.textContent = translations[currentLang].remove;
+                    details.appendChild(nameSpan);
+                    details.appendChild(metaSpan);
+                    listItem.appendChild(details);
+                    listItem.appendChild(actionButton);
+                    productList.appendChild(listItem);
+                });
+                updateSummary();
+            }
+
+            function getOrders() {
+                const localStored = localStorage.getItem(ordersKey);
+                if (localStored) {
+                    try {
+                        const parsedLocal = JSON.parse(localStored);
+                        if (Array.isArray(parsedLocal)) {
+                            return parsedLocal;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(ordersKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        localStorage.setItem(ordersKey, sessionStored);
+                        return parsedSession;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveOrders(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(ordersKey, serialized);
+                sessionStorage.setItem(ordersKey, serialized);
+            }
+
+            function normalizeStatus(value) {
+                if (!value) {
+                    return 'pending';
+                }
+                return String(value).trim().toLowerCase() || 'pending';
+            }
+
+            function titleCaseStatus(value) {
+                const normalized = normalizeStatus(value);
+                return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+            }
+
+            function getNextStatuses(currentStatus) {
+                switch (normalizeStatus(currentStatus)) {
+                    case 'pending':
+                        return ['Confirmed', 'Cancelled'];
+                    case 'confirmed':
+                        return ['Processing', 'Cancelled'];
+                    case 'processing':
+                        return ['Delivered'];
+                    default:
+                        return [];
+                }
+            }
+
+            function formatQuantityDisplay(order) {
+                const quantityValue = Number(order && order.quantity);
+                if (!Number.isFinite(quantityValue)) {
+                    return '';
+                }
+                const formatted = quantityValue.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+                const unitValue = order && order.unit ? String(order.unit).trim() : '';
+                return unitValue ? `${formatted} ${unitValue}` : formatted;
+            }
+
+            function updateOrderStatus(orderId, newStatus) {
+                if (!orderId || !newStatus) {
+                    return;
+                }
+                const orders = getOrders();
+                const index = orders.findIndex(function (entry) {
+                    return entry && entry.id === orderId;
+                });
+                if (index === -1) {
+                    return;
+                }
+                const currentStatus = orders[index] && orders[index].status ? orders[index].status : 'Pending';
+                const allowedStatuses = getNextStatuses(currentStatus);
+                if (allowedStatuses.length && allowedStatuses.indexOf(newStatus) === -1) {
+                    return;
+                }
+                if (normalizeStatus(currentStatus) === normalizeStatus(newStatus)) {
+                    return;
+                }
+                orders[index].status = newStatus;
+                orders[index].updatedAt = new Date().toISOString();
+                saveOrders(orders);
+                renderOrders();
+                updateSummary();
+            }
+
+            function renderOrders() {
+                if (!ordersList) {
+                    return;
+                }
+                const items = getOrders();
+                ordersList.innerHTML = '';
+                if (!items.length) {
+                    const emptyOrder = document.createElement('li');
+                    emptyOrder.className = 'empty';
+                    emptyOrder.textContent = translations[currentLang].no_orders;
+                    ordersList.appendChild(emptyOrder);
+                    updateSummary();
+                    return;
+                }
+                const sortedOrders = items.slice().sort(function (a, b) {
+                    const firstDate = a && a.createdAt ? new Date(a.createdAt).getTime() : 0;
+                    const secondDate = b && b.createdAt ? new Date(b.createdAt).getTime() : 0;
+                    return secondDate - firstDate;
+                });
+                sortedOrders.forEach(function (order) {
+                    const listItem = document.createElement('li');
+                    if (order && order.id) {
+                        listItem.dataset.orderId = order.id;
+                    }
+                    const header = document.createElement('div');
+                    header.className = 'order-entry-header';
+                    const details = document.createElement('div');
+                    details.className = 'order-entry-details';
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'order-entry-title';
+                    titleSpan.textContent = order && order.label ? order.label : (order && order.productName ? order.productName : 'Order');
+                    details.appendChild(titleSpan);
+                    const subtitleParts = [];
+                    const quantityDisplay = formatQuantityDisplay(order);
+                    if (quantityDisplay) {
+                        subtitleParts.push(`${translations[currentLang].qty}: ${quantityDisplay}`);
+                    }
+                    if (order && order.buyerName) {
+                        subtitleParts.push(`${translations[currentLang].buyer}: ${order.buyerName}`);
+                    }
+                    const destination = order && order.delivery && order.delivery.city ? order.delivery.city : '';
+                    if (destination) {
+                        subtitleParts.push(destination);
+                    }
+                    if (order && order.delivery && order.delivery.phone) {
+                        subtitleParts.push(`📞 ${order.delivery.phone}`);
+                    }
+                    if (subtitleParts.length) {
+                        const subtitleSpan = document.createElement('span');
+                        subtitleSpan.className = 'order-entry-subtitle';
+                        subtitleSpan.textContent = subtitleParts.join(' • ');
+                        details.appendChild(subtitleSpan);
+                    }
+                    header.appendChild(details);
+                    const meta = document.createElement('div');
+                    meta.className = 'order-entry-meta';
+                    const normalizedStatus = normalizeStatus(order && order.status);
+                    const statusBadge = document.createElement('span');
+                    statusBadge.className = `order-status-badge order-status-${normalizedStatus}`;
+                    statusBadge.textContent = translations[currentLang][normalizedStatus] || titleCaseStatus(order && order.status);
+                    meta.appendChild(statusBadge);
+                    const totalAmount = Number(order && order.totalAmount);
+                    if (Number.isFinite(totalAmount)) {
+                        const amountSpan = document.createElement('span');
+                        amountSpan.className = 'order-amount';
+                        amountSpan.textContent = currencyFormatter.format(totalAmount);
+                        meta.appendChild(amountSpan);
+                    }
+                    const createdAt = order && order.createdAt ? new Date(order.createdAt) : null;
+                    if (createdAt && !Number.isNaN(createdAt.getTime())) {
+                        const timestampSpan = document.createElement('span');
+                        timestampSpan.className = 'order-timestamp';
+                        timestampSpan.textContent = dateFormatter.format(createdAt);
+                        meta.appendChild(timestampSpan);
+                    }
+                    header.appendChild(meta);
+                    listItem.appendChild(header);
+                    const nextStatuses = getNextStatuses(order && order.status);
+                    if (nextStatuses.length) {
+                        const actions = document.createElement('div');
+                        actions.className = 'order-entry-actions';
+                        const labelMap = {
+                            Confirmed: translations[currentLang].confirm_order,
+                            Processing: translations[currentLang].start_processing,
+                            Delivered: translations[currentLang].mark_delivered,
+                            Cancelled: translations[currentLang].cancel_order
+                        };
+                        nextStatuses.forEach(function (nextStatus) {
+                            const actionButton = document.createElement('button');
+                            actionButton.type = 'button';
+                            actionButton.dataset.status = nextStatus;
+                            actionButton.textContent = labelMap[nextStatus] || `Set ${nextStatus}`;
+                            actions.appendChild(actionButton);
+                        });
+                        listItem.appendChild(actions);
+                    }
+                    ordersList.appendChild(listItem);
+                });
+                updateSummary();
+            }
+
+            if (welcomeMessage) {
+                welcomeMessage.textContent = `Welcome, ${farmerData.username}`;
+            }
+            renderProducts();
+            renderOrders();
+
+            if (navLinks.length) {
+                activeNavLink = navLinks[0];
+                activeNavLink.classList.add('active');
+                navLinks.forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        if (activeNavLink) {
+                            activeNavLink.classList.remove('active');
+                        }
+                        activeNavLink = link;
+                        activeNavLink.classList.add('active');
+                        const targetId = link.dataset.target;
+                        if (!targetId) {
+                            return;
+                        }
+                        const targetElement = document.getElementById(targetId);
+                        if (targetElement) {
+                            targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    });
+                });
+            }
+
+            if (addProductButton) {
+                addProductButton.addEventListener('click', function () {
+                    window.location.href = 'add-product.html';
+                });
+            }
+
+            if (productsPageButton) {
+                productsPageButton.addEventListener('click', function () {
+                    window.location.href = 'my-products.html';
+                });
+            }
+
+            if (profilePageButton) {
+                profilePageButton.addEventListener('click', function () {
+                    window.location.href = 'farmer-profile.html';
+                });
+            }
+
+            if (languageButton && languageModal) {
+                languageButton.addEventListener('click', function () {
+                    languageModal.style.display = 'flex';
+                });
+
+                if (closeLanguageModal) {
+                    closeLanguageModal.addEventListener('click', function () {
+                        languageModal.style.display = 'none';
+                    });
+                }
+
+                languageModal.addEventListener('click', function (event) {
+                    if (event.target === languageModal) {
+                        languageModal.style.display = 'none';
+                    }
+                });
+
+                if (languageBtns.length) {
+                    languageBtns.forEach(function (btn) {
+                        btn.addEventListener('click', function () {
+                            languageBtns.forEach(b => b.classList.remove('active'));
+                            btn.classList.add('active');
+                            const selectedLang = btn.dataset.lang;
+                            changeLanguage(selectedLang);
+                            languageModal.style.display = 'none';
+                        });
+                    });
+                }
+            }
+
+            if (logoutButtons.length) {
+                logoutButtons.forEach(function (button) {
+                    button.addEventListener('click', function () {
+                        sessionStorage.removeItem('activeFarmer');
+                        window.location.replace('index.html');
+                    });
+                });
+            }
+
+            if (ordersList) {
+                ordersList.addEventListener('click', function (event) {
+                    const target = event.target;
+                    if (!(target instanceof HTMLButtonElement)) {
+                        return;
+                    }
+                    const nextStatus = target.dataset.status;
+                    if (!nextStatus) {
+                        return;
+                    }
+                    const listItem = target.closest('li');
+                    if (!listItem || !listItem.dataset.orderId) {
+                        return;
+                    }
+                    updateOrderStatus(listItem.dataset.orderId, nextStatus);
+                });
+            }
+
+            if (productList) {
+                productList.addEventListener('click', function (event) {
+                    const target = event.target;
+                    if (target instanceof HTMLButtonElement && target.dataset.index) {
+                        const items = getProducts();
+                        const index = Number(target.dataset.index);
+                        if (!Number.isNaN(index)) {
+                            items.splice(index, 1);
+                            saveProducts(items);
+                            renderProducts();
+                        }
+                    }
+                });
+            }
+
+            // Initialize page with the current language
+            changeLanguage(currentLang);
+            // Set the active class on the corresponding language button
+            if (languageBtns.length) {
+                languageBtns.forEach(btn => {
+                    if (btn.dataset.lang === currentLang) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+        }
+    </script>
+</body>
+</html>

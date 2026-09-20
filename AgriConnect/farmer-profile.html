@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer Profile</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.65), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.5), transparent 40%),
+                #f4f7fb;
+            color: #2f3e1d;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 32px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(900px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 36px;
+            background: linear-gradient(135deg, rgba(224, 240, 195, 0.95), rgba(254, 249, 231, 0.95));
+            border-radius: 28px;
+            box-shadow: 0 24px 48px rgba(71, 94, 57, 0.18);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-logo {
+            font-size: 36px;
+            line-height: 1;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 26px;
+            letter-spacing: 0.04em;
+        }
+
+        .toolbar-title p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #4a5a2b;
+            font-weight: 600;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-date {
+            padding: 8px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.4);
+            font-size: 14px;
+            font-weight: 600;
+            color: #516331;
+        }
+
+        .toolbar-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbe7c6, #f8d7aa);
+            font-size: 14px;
+            font-weight: 600;
+            color: #3a2f1b;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(58, 47, 27, 0.22);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .toolbar-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(58, 47, 27, 0.24);
+        }
+
+        .toolbar-button--danger {
+            background: linear-gradient(135deg, #ffd6d1, #ffb8b1);
+            color: #8c2f2f;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 36px;
+            box-shadow: 0 28px 52px rgba(47, 62, 29, 0.14);
+            backdrop-filter: blur(6px);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        .hero-card {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            padding: 32px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 28px;
+            box-shadow: 0 24px 44px rgba(47, 62, 29, 0.12);
+            border: 1px solid rgba(194, 208, 140, 0.35);
+        }
+
+        .hero-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.9), rgba(253, 245, 214, 0.9));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            font-weight: 700;
+            color: #2f3e1d;
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.18);
+        }
+
+        .hero-details {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .hero-name {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .hero-email {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5a2b;
+        }
+
+        .hero-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(47, 122, 49, 0.12);
+            color: #2f7a31;
+            font-weight: 600;
+            font-size: 14px;
+            width: fit-content;
+        }
+
+        .form-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 24px 44px rgba(47, 62, 29, 0.12);
+            border: 1px solid rgba(194, 208, 140, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .form-card h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-field span {
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5a2b;
+        }
+
+        .form-field input,
+        .form-field textarea,
+        .form-field select {
+            padding: 12px 14px;
+            border: 1px solid rgba(194, 208, 140, 0.7);
+            border-radius: 14px;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 1px 2px rgba(47, 62, 29, 0.08);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 48px;
+        }
+
+        .form-field textarea {
+            min-height: 120px;
+        }
+
+        .form-field input:focus,
+        .form-field textarea:focus,
+        .form-field select:focus {
+            border-color: #6f8a2a;
+            box-shadow: 0 0 0 3px rgba(194, 208, 140, 0.35);
+            outline: none;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .submit-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2f3e1d;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 14px 26px rgba(47, 62, 29, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px rgba(47, 62, 29, 0.24);
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 24px 16px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 16px;
+                padding: 24px;
+            }
+
+            .content {
+                padding: 28px;
+            }
+
+            .hero-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hero-role {
+                margin: 0 auto;
+            }
+
+            .form-actions {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .content {
+                padding: 24px;
+            }
+
+            .toolbar-actions {
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">🌾</span>
+                <div class="toolbar-title">
+                    <h1>Farmer Profile</h1>
+                    <p>Personalized insight for your farm business</p>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <span class="toolbar-date" id="toolbarDate"></span>
+                <button class="toolbar-button" type="button" id="backToDashboard">Back to Dashboard</button>
+                <button class="toolbar-button toolbar-button--danger" type="button" id="logoutButton">Logout</button>
+            </div>
+        </header>
+        <main class="content">
+            <section class="hero-card">
+                <div class="hero-avatar" id="heroAvatar">K</div>
+                <div class="hero-details">
+                    <h2 class="hero-name" id="heroName">kaniii</h2>
+                    <p class="hero-email" id="heroEmail">kani98@gmail.com</p>
+                    <span class="hero-role" id="heroRole">🌾 Farmer</span>
+                </div>
+            </section>
+            <form class="form-card" id="profileForm">
+                <h2>Basic Information</h2>
+                <div class="form-grid">
+                    <label class="form-field" for="firstName">
+                        <span>First name</span>
+                        <input id="firstName" name="firstName" type="text" autocomplete="given-name" required>
+                    </label>
+                    <label class="form-field" for="lastName">
+                        <span>Last name</span>
+                        <input id="lastName" name="lastName" type="text" autocomplete="family-name">
+                    </label>
+                    <label class="form-field" for="emailAddress">
+                        <span>Email address</span>
+                        <input id="emailAddress" name="email" type="email" autocomplete="email" required>
+                    </label>
+                    <label class="form-field" for="phoneNumber">
+                        <span>Phone number</span>
+                        <input id="phoneNumber" name="phone" type="tel" autocomplete="tel">
+                    </label>
+                    <label class="form-field" for="address">
+                        <span>Address</span>
+                        <input id="address" name="address" type="text" autocomplete="street-address">
+                    </label>
+                </div>
+                <h2>🌾 Farmer Details</h2>
+                <div class="form-grid">
+                    <label class="form-field" for="bio">
+                        <span>Bio</span>
+                        <textarea id="bio" name="bio"></textarea>
+                    </label>
+                    <label class="form-field" for="location">
+                        <span>Location</span>
+                        <input id="location" name="location" type="text">
+                    </label>
+                    <label class="form-field" for="dateOfBirth">
+                        <span>Date of birth</span>
+                        <input id="dateOfBirth" name="dob" type="date">
+                    </label>
+                    <label class="form-field" for="farmName">
+                        <span>Farm name</span>
+                        <input id="farmName" name="farmName" type="text">
+                    </label>
+                    <label class="form-field" for="farmSize">
+                        <span>Farm size</span>
+                        <input id="farmSize" name="farmSize" type="text" placeholder="Farm size in acres">
+                    </label>
+                    <label class="form-field" for="farmingExperience">
+                        <span>Farming experience</span>
+                        <input id="farmingExperience" name="experience" type="text" placeholder="Years of farming experience">
+                    </label>
+                </div>
+                <div class="form-actions">
+                    <button class="submit-button" type="submit">Update Profile</button>
+                </div>
+            </form>
+        </main>
+    </div>
+    <script>
+        const rawFarmer = sessionStorage.getItem('activeFarmer');
+        let farmerData = null;
+        if (rawFarmer) {
+            try {
+                farmerData = JSON.parse(rawFarmer);
+            } catch (error) {
+                farmerData = null;
+            }
+        }
+        if (!farmerData || !farmerData.username) {
+            sessionStorage.removeItem('activeFarmer');
+            window.location.replace('index.html');
+        } else {
+            const heroAvatar = document.getElementById('heroAvatar');
+            const heroName = document.getElementById('heroName');
+            const heroEmail = document.getElementById('heroEmail');
+            const heroRole = document.getElementById('heroRole');
+            const toolbarDate = document.getElementById('toolbarDate');
+            const backButton = document.getElementById('backToDashboard');
+            const logoutButton = document.getElementById('logoutButton');
+            const profileForm = document.getElementById('profileForm');
+            const profileKey = `farmerProfile_${farmerData.username}`;
+            const dateFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+            const formFields = {
+                firstName: document.getElementById('firstName'),
+                lastName: document.getElementById('lastName'),
+                email: document.getElementById('emailAddress'),
+                phone: document.getElementById('phoneNumber'),
+                address: document.getElementById('address'),
+                bio: document.getElementById('bio'),
+                location: document.getElementById('location'),
+                dob: document.getElementById('dateOfBirth'),
+                farmName: document.getElementById('farmName'),
+                farmSize: document.getElementById('farmSize'),
+                experience: document.getElementById('farmingExperience')
+            };
+
+            const storedProfile = localStorage.getItem(profileKey);
+            let profile = null;
+            if (storedProfile) {
+                try {
+                    profile = JSON.parse(storedProfile);
+                } catch (error) {
+                    profile = null;
+                }
+            }
+            if (!profile) {
+                profile = {
+                    firstName: farmerData.username || 'kaniii',
+                    lastName: '',
+                    email: farmerData.email || 'kani98@gmail.com',
+                    phone: '',
+                    address: '',
+                    bio: '',
+                    location: '',
+                    dob: '',
+                    farmName: '',
+                    farmSize: '',
+                    experience: ''
+                };
+                if (!profile.firstName.trim()) {
+                    profile.firstName = 'kaniii';
+                }
+                if (!profile.email.trim()) {
+                    profile.email = 'kani98@gmail.com';
+                }
+                localStorage.setItem(profileKey, JSON.stringify(profile));
+            }
+
+            function buildDisplayName(source) {
+                const parts = [];
+                if (source.firstName && source.firstName.trim()) {
+                    parts.push(source.firstName.trim());
+                }
+                if (source.lastName && source.lastName.trim()) {
+                    parts.push(source.lastName.trim());
+                }
+                if (!parts.length) {
+                    parts.push(farmerData.username);
+                }
+                return parts.join(' ');
+            }
+
+            function buildInitial(source) {
+                const nameSource = source.firstName && source.firstName.trim()
+                    ? source.firstName.trim()
+                    : (source.lastName && source.lastName.trim() ? source.lastName.trim() : farmerData.username || 'F');
+                return nameSource.charAt(0).toUpperCase();
+            }
+
+            function populateForm(source) {
+                Object.entries(formFields).forEach(function ([key, field]) {
+                    if (!field) {
+                        return;
+                    }
+                    field.value = source[key] ? String(source[key]) : '';
+                });
+            }
+
+            function collectFormData() {
+                const result = {};
+                Object.entries(formFields).forEach(function ([key, field]) {
+                    if (!field) {
+                        result[key] = '';
+                        return;
+                    }
+                    result[key] = field.value.trim();
+                });
+                return result;
+            }
+
+            function updateHero(source) {
+                heroAvatar.textContent = buildInitial(source);
+                heroName.textContent = buildDisplayName(source);
+                heroEmail.textContent = source.email && source.email.trim() ? source.email.trim() : 'Not provided';
+                heroRole.textContent = '🌾 Farmer';
+            }
+
+            if (toolbarDate) {
+                toolbarDate.textContent = dateFormatter.format(new Date());
+            }
+
+            populateForm(profile);
+            updateHero(profile);
+
+            profileForm.addEventListener('input', function () {
+                const snapshot = collectFormData();
+                heroAvatar.textContent = buildInitial(snapshot);
+                heroName.textContent = buildDisplayName(snapshot);
+                heroEmail.textContent = snapshot.email ? snapshot.email : 'Not provided';
+            });
+
+            profileForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                const updatedProfile = collectFormData();
+                localStorage.setItem(profileKey, JSON.stringify(updatedProfile));
+                updateHero(updatedProfile);
+                alert('Profile updated.');
+            });
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.href = 'farmer-panel.html';
+                });
+            }
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', function () {
+                    sessionStorage.removeItem('activeFarmer');
+                    window.location.replace('index.html');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

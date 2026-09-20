@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Product</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.65), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.5), transparent 40%),
+                #f4f7fb;
+            color: #2f3e1d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 32px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            width: min(640px, 100%);
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 36px;
+            padding: 36px;
+            box-shadow: 0 32px 58px rgba(47, 62, 29, 0.16);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 15px;
+            color: #4a5a2b;
+            font-weight: 600;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            background: rgba(248, 251, 233, 0.92);
+            border-radius: 24px;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 18px 34px rgba(71, 94, 57, 0.14);
+        }
+
+        .form-section h2 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 0.02em;
+        }
+
+        .form-section-note {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6a7a3f;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2f3e1d;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 12px 14px;
+            border: 1px solid rgba(194, 208, 140, 0.7);
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: inset 0 1px 2px rgba(47, 62, 29, 0.08);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #6f8a2a;
+            box-shadow: 0 0 0 3px rgba(194, 208, 140, 0.35);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 96px;
+        }
+
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        .checkbox-field {
+            flex-direction: row;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .checkbox-field input {
+            width: 18px;
+            height: 18px;
+            box-shadow: none;
+        }
+
+        .checkbox-field span {
+            flex: 1;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2f3e1d;
+            box-shadow: 0 14px 26px rgba(47, 62, 29, 0.2);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 34px rgba(47, 62, 29, 0.24);
+        }
+
+        .back-button {
+            background: rgba(248, 251, 233, 0.92);
+            color: #4a5a2b;
+            box-shadow: 0 10px 20px rgba(71, 94, 57, 0.18);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(71, 94, 57, 0.22);
+        }
+
+        .cancel-button {
+            background: rgba(255, 238, 220, 0.92);
+            color: #a23b3a;
+            box-shadow: 0 10px 20px rgba(162, 59, 58, 0.18);
+        }
+
+        .cancel-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(162, 59, 58, 0.22);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <h3>🌱 Add New Product</h3>
+                <p class="subtitle">Add a fresh product to your farm catalog</p>
+            </div>
+            <button class="back-button" id="backToDashboard" type="button">🏠 Dashboard</button>
+        </div>
+        <form id="addProductForm">
+            <section class="form-section">
+                <h2>📋 Basic Information</h2>
+                <div class="field-grid">
+                    <label for="productName">
+                        <span>Product Name *</span>
+                        <input id="productName" type="text" name="productName" required>
+                    </label>
+                    <label for="productCategory">
+                        <span>Category *</span>
+                        <select id="productCategory" name="productCategory" required>
+                            <option value="" disabled selected>Select category</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="grains">Grains</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="herbs">Herbs</option>
+                            <option value="organic">Organic</option>
+                        </select>
+                    </label>
+                    <label class="field-full" for="productDescription">
+                        <span>Description</span>
+                        <textarea id="productDescription" name="productDescription" placeholder="Share harvest details, flavor profile, or usage suggestions"></textarea>
+                    </label>
+                </div>
+            </section>
+            <section class="form-section">
+                <h2>💰 Pricing &amp; Inventory</h2>
+                <p class="form-section-note">Cash on Delivery only</p>
+                <div class="field-grid">
+                    <label for="productPrice">
+                        <span>Price per Unit (₹) *</span>
+                        <input id="productPrice" type="number" name="productPrice" min="0" step="0.01" required>
+                    </label>
+                    <label for="productUnit">
+                        <span>Unit *</span>
+                        <select id="productUnit" name="productUnit" required>
+                            <option value="" disabled selected>Select unit</option>
+                            <option value="kilogram">Kilogram</option>
+                            <option value="gram">Gram</option>
+                            <option value="pound">Pound</option>
+                            <option value="piece">Piece</option>
+                            <option value="dozen">Dozen</option>
+                            <option value="liter">Liter</option>
+                            <option value="milliliter">Milliliter</option>
+                        </select>
+                    </label>
+                    <label for="productQuantity">
+                        <span>Available Quantity *</span>
+                        <input id="productQuantity" type="number" name="productQuantity" min="1" step="1" required>
+                    </label>
+                    <label for="productQuality">
+                        <span>Quality</span>
+                        <select id="productQuality" name="productQuality">
+                            <option value="">Select quality</option>
+                            <option value="organic">Organic</option>
+                            <option value="conventional">Conventional</option>
+                            <option value="premium">Premium</option>
+                        </select>
+                    </label>
+                    <label class="field-full" for="farmLocation">
+                        <span>Farm Location</span>
+                        <input id="farmLocation" type="text" name="farmLocation" placeholder="Village, district, or region">
+                    </label>
+                </div>
+            </section>
+            <section class="form-section">
+                <h2>📅 Additional Details</h2>
+                <div class="field-grid">
+                    <label for="harvestDate">
+                        <span>Harvest Date</span>
+                        <input id="harvestDate" type="date" name="harvestDate">
+                    </label>
+                    <label for="minimumOrder">
+                        <span>Minimum Order Quantity</span>
+                        <input id="minimumOrder" type="number" name="minimumOrder" min="1" step="1">
+                    </label>
+                    <label class="checkbox-field field-full" for="availableForSale">
+                        <input id="availableForSale" type="checkbox" name="availableForSale" checked>
+                        <span>Available for Sale</span>
+                    </label>
+                </div>
+            </section>
+            <div class="actions">
+                <button class="cancel-button" id="cancelButton" type="button">❌ Cancel</button>
+                <button class="submit-button" type="submit">✅ Add Product</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        const rawActiveFarmer = sessionStorage.getItem('activeFarmer');
+        let activeFarmer = null;
+        if (rawActiveFarmer) {
+            try {
+                activeFarmer = JSON.parse(rawActiveFarmer);
+            } catch (error) {
+                activeFarmer = null;
+            }
+        }
+        if (!activeFarmer || !activeFarmer.username) {
+            sessionStorage.removeItem('activeFarmer');
+            window.location.replace('index.html');
+        } else {
+            const form = document.getElementById('addProductForm');
+            const nameField = document.getElementById('productName');
+            const categoryField = document.getElementById('productCategory');
+            const descriptionField = document.getElementById('productDescription');
+            const priceField = document.getElementById('productPrice');
+            const unitField = document.getElementById('productUnit');
+            const quantityField = document.getElementById('productQuantity');
+            const qualityField = document.getElementById('productQuality');
+            const locationField = document.getElementById('farmLocation');
+            const harvestDateField = document.getElementById('harvestDate');
+            const minimumOrderField = document.getElementById('minimumOrder');
+            const availableForSaleField = document.getElementById('availableForSale');
+            const cancelButton = document.getElementById('cancelButton');
+            const backButton = document.getElementById('backToDashboard');
+            const storageKey = `farmerProducts_${activeFarmer.username}`;
+
+            function getProducts() {
+                const stored = localStorage.getItem(storageKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(storageKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(sessionStored);
+                    if (Array.isArray(parsed)) {
+                        localStorage.setItem(storageKey, sessionStored);
+                        return parsed;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveProducts(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(storageKey, serialized);
+                sessionStorage.setItem(storageKey, serialized);
+            }
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.href = 'farmer-panel.html';
+                });
+            }
+
+            if (cancelButton) {
+                cancelButton.addEventListener('click', function () {
+                    window.location.href = 'farmer-panel.html';
+                });
+            }
+
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    const name = nameField.value.trim();
+                    const category = categoryField.value;
+                    const description = descriptionField.value.trim();
+                    const priceValue = Number(priceField.value);
+                    const unit = unitField.value;
+                    const quantityValue = Number(quantityField.value);
+                    if (!name || !category || !unit || Number.isNaN(priceValue) || Number.isNaN(quantityValue)) {
+                        return;
+                    }
+                    const minimumOrderValue = minimumOrderField.value ? Number(minimumOrderField.value) : null;
+                    const item = {
+                        name,
+                        category,
+                        description,
+                        price: priceValue,
+                        unit,
+                        quantity: quantityValue,
+                        quality: qualityField.value,
+                        location: locationField.value.trim(),
+                        harvestDate: harvestDateField.value,
+                        minimumOrder: minimumOrderValue,
+                        availableForSale: availableForSaleField.checked
+                    };
+                    const items = getProducts();
+                    items.push(item);
+                    saveProducts(items);
+                    form.reset();
+                    availableForSaleField.checked = true;
+                    alert('Product added for sale.');
+                    window.location.replace('farmer-panel.html');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

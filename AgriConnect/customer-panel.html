@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Panel</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(150deg, #f5f7f2 0%, #edf2e4 100%);
+            color: #26341c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 32px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(1040px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 26px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            border: 1px solid rgba(184, 203, 138, 0.45);
+            box-shadow: 0 16px 30px rgba(60, 84, 39, 0.11);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-logo {
+            font-size: 36px;
+            line-height: 1;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 22px;
+            color: #1d2a12;
+            letter-spacing: -0.01em;
+        }
+
+        .toolbar-title p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #5b6d3a;
+            font-weight: 600;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .sidebar-nav {
+            width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 28px 22px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(235, 244, 206, 0.96));
+            border-radius: 24px;
+            box-shadow: 0 20px 36px rgba(47, 62, 29, 0.14);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            min-height: 480px;
+            max-height: calc(100vh - 160px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            flex-shrink: 0;
+            backdrop-filter: blur(6px);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(154, 175, 92, 0.6) transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(154, 175, 92, 0.6);
+            border-radius: 10px;
+        }
+
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 18px 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 22px;
+            border: 1px solid rgba(194, 208, 140, 0.45);
+            box-shadow: 0 10px 20px rgba(71, 94, 57, 0.12);
+        }
+
+        .nav-section:last-of-type {
+            margin-top: auto;
+        }
+
+        .nav-title {
+            margin: 0;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: #5a6a34;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .nav-links li {
+            display: flex;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #3f4f23;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.45);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+            width: 100%;
+        }
+
+        .nav-links a span:last-child {
+            flex: 1;
+        }
+
+        .nav-links a:hover,
+        .nav-links a:focus {
+            transform: translateX(6px);
+            box-shadow: 0 12px 24px rgba(84, 109, 49, 0.18);
+            color: #2f3e1d;
+        }
+
+        .nav-links a.active {
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.95), rgba(253, 245, 214, 0.95));
+            box-shadow: 0 14px 28px rgba(84, 109, 49, 0.18);
+            color: #2f3e1d;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+        }
+
+        button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #6fbf5b, #4f9c3d);
+            font-size: 14px;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(79, 156, 61, 0.24);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(79, 156, 61, 0.28);
+        }
+
+        .content {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 26px;
+            border: 1px solid rgba(184, 203, 138, 0.4);
+            box-shadow: 0 18px 32px rgba(60, 84, 39, 0.12);
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, rgba(233, 243, 212, 0.9), rgba(255, 255, 255, 0.9));
+            border-radius: 24px;
+            padding: 22px;
+            border: 1px solid rgba(184, 203, 138, 0.45);
+            box-shadow: 0 16px 28px rgba(60, 84, 39, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .welcome-card h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #1f2d14;
+        }
+
+        .welcome-card p {
+            margin: 0;
+            font-size: 14px;
+            color: #506132;
+            line-height: 1.5;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .dashboard-button {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 22px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.94), rgba(253, 245, 214, 0.94));
+            border: 1px solid rgba(184, 203, 138, 0.4);
+            box-shadow: 0 18px 32px rgba(60, 84, 39, 0.12);
+            color: #1f2d14;
+            cursor: default;
+        }
+
+        .dashboard-button span {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #5d6f36;
+        }
+
+        .dashboard-button strong {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .dashboard-button:hover {
+            cursor: pointer;
+            transform: translateY(-2px);
+            box-shadow: 0 22px 40px rgba(60, 84, 39, 0.18);
+        }
+
+        .liked-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(31, 45, 20, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+
+        .liked-modal.visible {
+            display: flex;
+        }
+
+        .liked-modal-panel {
+            width: min(540px, 100%);
+            max-height: min(700px, 90vh);
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            box-shadow: 0 30px 56px rgba(31, 45, 20, 0.24);
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow-y: auto;
+            border: 1px solid rgba(184, 203, 138, 0.4);
+        }
+
+        .liked-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(194, 208, 140, 0.45);
+            color: #1d2a12;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .liked-modal-close:hover {
+            background: rgba(194, 208, 140, 0.65);
+            transform: rotate(90deg);
+        }
+
+        .liked-modal h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #1d2a12;
+        }
+
+        .liked-summary {
+            font-size: 14px;
+            font-weight: 600;
+            color: #5b6d3a;
+        }
+
+        .liked-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .liked-item {
+            padding: 16px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.85), rgba(253, 245, 214, 0.85));
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .liked-item strong {
+            font-size: 16px;
+            color: #1d2a12;
+        }
+
+        .liked-item span {
+            font-size: 13px;
+            color: #5b6d3a;
+        }
+
+        .liked-empty {
+            padding: 32px;
+            border-radius: 20px;
+            background: rgba(248, 251, 233, 0.92);
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+            font-size: 15px;
+            font-weight: 600;
+            color: #5a6a34;
+            text-align: center;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .lang-btn {
+            padding: 24px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #e3f2c1, #fdf5d6);
+            color: #253218;
+            border: 1px solid rgba(194, 208, 140, 0.5);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 16px rgba(71, 94, 57, 0.1);
+        }
+
+        .lang-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 24px rgba(71, 94, 57, 0.18);
+            background: linear-gradient(135deg, #d8eba7, #fcf0be);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">🛒</span>
+                <div class="toolbar-title">
+                    <h1 data-i18n="toolbarTitle">Customer Panel</h1>
+                    <p data-i18n="toolbarSubtitle">Discover and manage your farm-fresh purchases</p>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button id="logoutButton" type="button" data-i18n="logout">Logout</button>
+            </div>
+        </header>
+        <div class="main-layout">
+            <nav class="sidebar-nav" aria-label="Customer navigation">
+                <div class="nav-section">
+                    <h2 class="nav-title" data-i18n="navMenuTitle">Menu</h2>
+                    <ul class="nav-links">
+                        <li><a class="active" href="customer-panel.html"><span class="nav-icon">📊</span><span data-i18n="navDashboard">Dashboard</span></a></li>
+                        <li><a href="customer-salesman-shop.html"><span class="nav-icon">🏪</span><span data-i18n="navShop">Salesman Shop</span></a></li>
+                        <li><a href="#"><span class="nav-icon">🛒</span><span data-i18n="navCart">My Cart</span></a></li>
+                        <li><a href="customer-orders.html"><span class="nav-icon">📦</span><span data-i18n="navOrders">Orders</span></a></li>
+                    </ul>
+                </div>
+                <div class="nav-section">
+                    <h2 class="nav-title" data-i18n="navAccountTitle">Account</h2>
+                    <ul class="nav-links">
+                        <li><a href="customer-profile.html"><span class="nav-icon">👤</span><span data-i18n="navProfile">Profile</span></a></li>
+                        <li><a id="languageTrigger" href="#"><span class="nav-icon">🌐</span><span data-i18n="navLanguage">Language</span></a></li>
+                        <li><a id="navLogout" href="#"><span class="nav-icon">🚪</span><span data-i18n="navLogout">Logout</span></a></li>
+                    </ul>
+                </div>
+            </nav>
+            <main class="content">
+                <section class="welcome-card">
+                    <h2 id="welcomeMessage"></h2>
+                    <p data-i18n="welcomeSubtitle">Browse fresh produce, review upcoming deliveries, and keep track of your wishlist. Your personalized marketplace is ready.</p>
+                </section>
+                <section class="dashboard-grid" aria-label="Customer order summary">
+                    <button class="dashboard-button" type="button">
+                        <span data-i18n="metricCardItems">Card Items</span>
+                        <strong id="dashboardCardItems">0</strong>
+                    </button>
+                    <button class="dashboard-button" type="button">
+                        <span data-i18n="metricTotalOrders">Total Orders</span>
+                        <strong id="dashboardTotalOrders">0</strong>
+                    </button>
+                    <button class="dashboard-button" type="button">
+                        <span data-i18n="metricPending">Pending</span>
+                        <strong id="dashboardPending">0</strong>
+                    </button>
+                    <button class="dashboard-button" type="button">
+                        <span data-i18n="metricDelivered">Deliverd</span>
+                        <strong id="dashboardDelivered">0</strong>
+                    </button>
+                    <button class="dashboard-button" type="button">
+                        <span data-i18n="metricCancelled">Cancelled</span>
+                        <strong id="dashboardCancelled">0</strong>
+                    </button>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="likedModal" class="liked-modal">
+        <div class="liked-modal-panel">
+            <button id="likedModalClose" class="liked-modal-close" type="button">×</button>
+            <h2 data-i18n="likedProductsTitle">❤️ Liked Products</h2>
+            <div id="likedModalBody"></div>
+        </div>
+    </div>
+    <div id="languageModal" class="liked-modal">
+        <div class="liked-modal-panel">
+            <button id="languageModalClose" class="liked-modal-close" type="button">×</button>
+            <h2 data-i18n="selectLanguageTitle">Select Language</h2>
+            <div class="language-grid">
+                <button class="lang-btn" type="button" data-lang="Tamil">தமிழ்Tamil</button>
+                <button class="lang-btn" type="button" data-lang="English">EnglishEnglish</button>
+                <button class="lang-btn" type="button" data-lang="Telugu">తెలుగుTelugu</button>
+                <button class="lang-btn" type="button" data-lang="Malayalam">മലയാളംMalayalam</button>
+                <button class="lang-btn" type="button" data-lang="Kannada">ಕನ್ನಡKannada</button>
+                <button class="lang-btn" type="button" data-lang="Hindi">हिन्दीHindi</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const rawCustomer = sessionStorage.getItem('activeCustomer');
+        let customerAccount = null;
+        if (rawCustomer) {
+            try {
+                customerAccount = JSON.parse(rawCustomer);
+            } catch (error) {
+                customerAccount = null;
+            }
+        }
+        if (!customerAccount || !customerAccount.username) {
+            sessionStorage.removeItem('activeCustomer');
+            window.location.replace('index.html');
+        } else {
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            const logoutButton = document.getElementById('logoutButton');
+            const navLogout = document.getElementById('navLogout');
+            const dashboardCardItems = document.getElementById('dashboardCardItems');
+            const dashboardTotalOrders = document.getElementById('dashboardTotalOrders');
+            const dashboardPending = document.getElementById('dashboardPending');
+            const dashboardDelivered = document.getElementById('dashboardDelivered');
+            const dashboardCancelled = document.getElementById('dashboardCancelled');
+            const likedModal = document.getElementById('likedModal');
+            const likedModalClose = document.getElementById('likedModalClose');
+            const likedModalBody = document.getElementById('likedModalBody');
+            const dashboardCardButton = document.querySelector('.dashboard-button');
+            const languageTrigger = document.getElementById('languageTrigger');
+            const languageModal = document.getElementById('languageModal');
+            const languageModalClose = document.getElementById('languageModalClose');
+
+            const translations = {
+                English: {
+                    toolbarTitle: "Customer Panel",
+                    toolbarSubtitle: "Discover and manage your farm-fresh purchases",
+                    logout: "Logout",
+                    navMenuTitle: "Menu",
+                    navDashboard: "Dashboard",
+                    navShop: "Salesman Shop",
+                    navCart: "My Cart",
+                    navOrders: "Orders",
+                    navAccountTitle: "Account",
+                    navProfile: "Profile",
+                    navLanguage: "Language",
+                    navLogout: "Logout",
+                    welcomeSubtitle: "Browse fresh produce, review upcoming deliveries, and keep track of your wishlist. Your personalized marketplace is ready.",
+                    metricCardItems: "Card Items",
+                    metricTotalOrders: "Total Orders",
+                    metricPending: "Pending",
+                    metricDelivered: "Delivered",
+                    metricCancelled: "Cancelled",
+                    likedProductsTitle: "❤️ Liked Products",
+                    selectLanguageTitle: "Select Language",
+                    welcomeMessage: "Welcome, {username}",
+                    noLikedProducts: "You have not liked any products yet.",
+                    totalLikedProducts: "Total liked products: {count}",
+                    unavailableProduct: "Unavailable product",
+                    unavailableProductNote: "This product is no longer available in the marketplace."
+                },
+                Telugu: {
+                    toolbarTitle: "కస్టమర్ ప్యానెల్",
+                    toolbarSubtitle: "మీ వ్యవసాయ-తాజా కొనుగోళ్లను కనుగొనండి మరియు నిర్వహించండి",
+                    logout: "లాగ్ అవుట్",
+                    navMenuTitle: "మెనూ",
+                    navDashboard: "డాష్‌బోర్డ్",
+                    navShop: "సేల్స్‌మెన్ షాప్",
+                    navCart: "నా కార్ట్",
+                    navOrders: "ఆర్డర్లు",
+                    navAccountTitle: "ఖాతా",
+                    navProfile: "ప్రొఫైల్",
+                    navLanguage: "భాష",
+                    navLogout: "లాగ్ అవుట్",
+                    welcomeSubtitle: "తాజా ఉత్పత్తులను బ్రౌజ్ చేయండి, రాబోయే డెలివరీలను సమీక్షించండి మరియు మీ కోరికల జాబితాను ట్రాక్ చేయండి. మీ వ్యక్తిగతీకరించిన మార్కెట్ సిద్ధంగా ఉంది.",
+                    metricCardItems: "కార్డ్ వస్తువులు",
+                    metricTotalOrders: "మొత్తం ఆర్డర్లు",
+                    metricPending: "పెండింగ్‌లో ఉంది",
+                    metricDelivered: "డెలివరీ చేయబడింది",
+                    metricCancelled: "రద్దు చేయబడింది",
+                    likedProductsTitle: "❤️ ఇష్టమైన ఉత్పత్తులు",
+                    selectLanguageTitle: "భాషను ఎంచుకోండి",
+                    welcomeMessage: "స్వాగతం, {username}",
+                    noLikedProducts: "మీరు ఇంకా ఏ ఉత్పత్తులను ఇష్టపడలేదు.",
+                    totalLikedProducts: "మొత్తం ఇష్టపడిన ఉత్పత్తులు: {count}",
+                    unavailableProduct: "అందుబాటులో లేని ఉత్పత్తి",
+                    unavailableProductNote: "ఈ ఉత్పత్తి ఇప్పుడు మార్కెట్‌లో అందుబాటులో లేదు."
+                },
+                Hindi: {
+                    toolbarTitle: "ग्राहक पैनल",
+                    toolbarSubtitle: "अपनी खेत-ताजा खरीदारी खोजें और प्रबंधित करें",
+                    logout: "लॉग आउट",
+                    navMenuTitle: "मेनू",
+                    navDashboard: "डैशबोर्ड",
+                    navShop: "सेल्समैन की दुकान",
+                    navCart: "मेरी गाड़ी",
+                    navOrders: "आदेश",
+                    navAccountTitle: "खाता",
+                    navProfile: "प्रोफ़ाइल",
+                    navLanguage: "भाषा",
+                    navLogout: "लॉग आउट",
+                    welcomeSubtitle: "ताजा उपज ब्राउज़ करें, आगामी प्रसव की समीक्षा करें, और अपनी इच्छा सूची पर नज़र रखें। आपका व्यक्तिगत बाज़ार तैयार है।",
+                    metricCardItems: "कार्ड आइटम",
+                    metricTotalOrders: "कुल आदेश",
+                    metricPending: "लंबित",
+                    metricDelivered: "वितरित",
+                    metricCancelled: "रद्द",
+                    likedProductsTitle: "❤️ पसंद किए गए उत्पाद",
+                    selectLanguageTitle: "भाषा चुनें",
+                    welcomeMessage: "स्वागत है, {username}",
+                    noLikedProducts: "आपने अभी तक कोई उत्पाद पसंद नहीं किया है।",
+                    totalLikedProducts: "कुल पसंद किए गए उत्पाद: {count}",
+                    unavailableProduct: "अनुपलब्ध उत्पाद",
+                    unavailableProductNote: "यह उत्पाद अब बाज़ार में उपलब्ध नहीं है।"
+                },
+                Tamil: {
+                    toolbarTitle: "வாடிக்கையாளர் குழு",
+                    toolbarSubtitle: "உங்கள் பண்ணை-புதிய கொள்முதல்களைக் கண்டறிந்து நிர்வகிக்கவும்",
+                    logout: "வெளியேறு",
+                    navMenuTitle: "பட்டி",
+                    navDashboard: "டாஷ்போர்டு",
+                    navShop: "விற்பனையாளர் கடை",
+                    navCart: "எனது வண்டி",
+                    navOrders: "ஆர்டர்கள்",
+                    navAccountTitle: "கணக்கு",
+                    navProfile: "சுயவிவரம்",
+                    navLanguage: "மொழி",
+                    navLogout: "வெளியேறு",
+                    welcomeSubtitle: "புதிய தயாரிப்புகளை உலாவவும், வரவிருக்கும் டெலிவரிகளை மதிப்பாய்வு செய்யவும், உங்கள் விருப்பப்பட்டியலைக் கண்காணிக்கவும். உங்கள் தனிப்பயனாக்கப்பட்ட சந்தை தயாராக உள்ளது.",
+                    metricCardItems: "கார்டு உருப்படிகள்",
+                    metricTotalOrders: "மொத்த ஆர்டர்கள்",
+                    metricPending: "நிலுவையில் உள்ளது",
+                    metricDelivered: "வழங்கப்பட்டது",
+                    metricCancelled: "ரந்து செய்யப்பட்டது",
+                    likedProductsTitle: "❤️ விருப்பமான பொருட்கள்",
+                    selectLanguageTitle: "மொழியைத் தேர்ந்தெடுக்கவும்",
+                    welcomeMessage: "வருக, {username}",
+                    noLikedProducts: "நீங்கள் இன்னும் எந்த தயாரிப்புகளையும் விரும்பவில்லை.",
+                    totalLikedProducts: "மொத்த விருப்பமான தயாரிப்புகள்: {count}",
+                    unavailableProduct: "கிடைக்காத தயாரிப்பு",
+                    unavailableProductNote: "இந்த தயாரிப்பு இப்போது சந்தையில் கிடைக்கவில்லை."
+                },
+                Malayalam: {
+                    toolbarTitle: "ഉപഭോക്തൃ പാനൽ",
+                    toolbarSubtitle: "നിങ്ങളുടെ ഫാം-ഫ്രഷ് വാങ്ങലുകൾ കണ്ടെത്തുകയും നിയന്ത്രിക്കുകയും ചെയ്യുക",
+                    logout: "ലോഗൗട്ട്",
+                    navMenuTitle: "മെനു",
+                    navDashboard: "ഡാഷ്‌ബോർഡ്",
+                    navShop: "സെയിൽസ്മാൻ ഷോപ്പ്",
+                    navCart: "എന്റെ കാർട്ട്",
+                    navOrders: "ഓർഡറുകൾ",
+                    navAccountTitle: "അക്കൗണ്ട്",
+                    navProfile: "പ്രൊഫൈൽ",
+                    navLanguage: "ഭാഷ",
+                    navLogout: "ലോഗൗട്ട്",
+                    welcomeSubtitle: "പുതിയ ഉൽപ്പന്നങ്ങൾ ബ്രൗസ് ചെയ്യുക, വരാനിരിക്കുന്ന ഡെലിവറികൾ അവലോകനം ചെയ്യുക, നിങ്ങളുടെ വിഷ് ലിസ്റ്റ് ട്രാക്ക് ചെയ്യുക. നിങ്ങളുടെ വ്യക്തിഗതമാക്കിയ മാർക്കറ്റ് തയ്യാറാണ്.",
+                    metricCardItems: "കാർഡ് ഇനങ്ങൾ",
+                    metricTotalOrders: "ആകെ ഓർഡറുകൾ",
+                    metricPending: "പെൻഡിംഗ്",
+                    metricDelivered: "ഡെലിവറി ചെയ്തു",
+                    metricCancelled: "റദ്ദാക്കി",
+                    likedProductsTitle: "❤️ ഇഷ്ടപ്പെട്ട ഉൽപ്പന്നങ്ങൾ",
+                    selectLanguageTitle: "ഭാഷ തിരഞ്ഞെടുക്കുക",
+                    welcomeMessage: "സ്വാഗതം, {username}",
+                    noLikedProducts: "നിങ്ങൾ ഇതുവരെ ഉൽപ്പന്നങ്ങളൊന്നും ഇഷ്ടപ്പെട്ടിട്ടില്ല.",
+                    totalLikedProducts: "ആകെ ഇഷ്ടപ്പെട്ട ഉൽപ്പന്നങ്ങൾ: {count}",
+                    unavailableProduct: "ലഭ്യമല്ലാത്ത ഉൽപ്പന്നം",
+                    unavailableProductNote: "ഈ ഉൽപ്പന്നം ഇനി വിപണിയിൽ ലഭ്യമല്ല."
+                },
+                Kannada: {
+                    toolbarTitle: "ಗ್ರಾಹಕ ಪ್ಯಾನೆಲ್",
+                    toolbarSubtitle: "ನಿಮ್ಮ ಫಾರ್ಮ್-ಫ್ರೆಶ್ ಖರೀದಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ನಿರ್ವಹಿಸಿ",
+                    logout: "ಲಾಗ್ ಔಟ್",
+                    navMenuTitle: "ಮೆನು",
+                    navDashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                    navShop: "ಸೇಲ್ಸ್‌ಮ್ಯಾನ್ ಶಾಪ್",
+                    navCart: "ನನ್ನ ಕಾರ್ಟ್",
+                    navOrders: "ಆದೇಶಗಳು",
+                    navAccountTitle: "ಖಾತೆ",
+                    navProfile: "ಪ್ರೊಫೈಲ್",
+                    navLanguage: "ಭಾಷೆ",
+                    navLogout: "ಲಾಗ್ ಔಟ್",
+                    welcomeSubtitle: "ತಾಜಾ ಉತ್ಪನ್ನಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ, ಮುಂಬರುವ ವಿತರಣೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ನಿಮ್ಮ ಇಚ್ಛೆಯ ಪಟ್ಟಿಯನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ. ನಿಮ್ಮ ವೈಯಕ್ತೀಕರಿಸಿದ ಮಾರುಕಟ್ಟೆ ಸಿದ್ಧವಾಗಿದೆ.",
+                    metricCardItems: "ಕಾರ್ಡ್ ಐಟಂಗಳು",
+                    metricTotalOrders: "ಒಟ್ಟು ಆದೇಶಗಳು",
+                    metricPending: "ಬಾಕಿ ಇದೆ",
+                    metricDelivered: "ತಲುಪಿಸಲಾಗಿದೆ",
+                    metricCancelled: "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+                    likedProductsTitle: "❤️ ಇಷ್ಟಪಟ್ಟ ಉತ್ಪನ್ನಗಳು",
+                    selectLanguageTitle: "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                    welcomeMessage: "ಸ್ವಾಗತ, {username}",
+                    noLikedProducts: "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಉತ್ಪನ್ನಗಳನ್ನು ಇಷ್ಟಪಟ್ಟಿಲ್ಲ.",
+                    totalLikedProducts: "ಒಟ್ಟು ಇಷ್ಟಪಟ್ಟ ಉತ್ಪನ್ನಗಳು: {count}",
+                    unavailableProduct: "ಲಭ್ಯವಿಲ್ಲದ ಉತ್ಪನ್ನ",
+                    unavailableProductNote: "ಈ ಉತ್ಪನ್ನವು ಮಾರುಕಟ್ಟೆಯಲ್ಲಿ ಇನ್ನು ಮುಂದೆ ಲಭ್ಯವಿಲ್ಲ."
+                }
+            };
+
+            function changeLanguage(lang) {
+                if (!translations[lang]) return;
+                
+                const langData = translations[lang];
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (langData[key]) {
+                        el.textContent = langData[key];
+                    }
+                });
+
+                if (welcomeMessage && customerAccount) {
+                    welcomeMessage.textContent = langData.welcomeMessage.replace('{username}', customerAccount.username);
+                }
+
+                localStorage.setItem('customerSelectedLanguage', lang);
+            }
+
+            // Apply saved language on load
+            const savedLang = localStorage.getItem('customerSelectedLanguage') || 'English';
+            changeLanguage(savedLang);
+
+            function openLanguageModal() {
+                if (!languageModal) return;
+                languageModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLanguageModal() {
+                if (!languageModal) return;
+                languageModal.classList.remove('visible');
+                document.body.style.overflow = '';
+            }
+
+            if (languageTrigger) {
+                languageTrigger.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openLanguageModal();
+                });
+            }
+
+            if (languageModalClose) {
+                languageModalClose.addEventListener('click', closeLanguageModal);
+            }
+
+            if (languageModal) {
+                languageModal.addEventListener('click', function(e) {
+                    if (e.target === languageModal) closeLanguageModal();
+                });
+            }
+
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const lang = this.getAttribute('data-lang');
+                    changeLanguage(lang);
+                    closeLanguageModal();
+                });
+            });
+
+            if (welcomeMessage) {
+                const currentLang = localStorage.getItem('customerSelectedLanguage') || 'English';
+                const langData = translations[currentLang] || translations.English;
+                welcomeMessage.textContent = langData.welcomeMessage.replace('{username}', customerAccount.username);
+            }
+
+            const orderStorageKey = `customerOrders_${customerAccount.username}`;
+            const likesKey = `customerLikes_${customerAccount.username}`;
+
+            function parseOrders(value) {
+                if (!value) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(value);
+                    if (Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                } catch (error) {
+                }
+                return [];
+            }
+
+            function loadOrders() {
+                const sessionValue = sessionStorage.getItem(orderStorageKey);
+                if (sessionValue !== null) {
+                    return parseOrders(sessionValue);
+                }
+                const localValue = localStorage.getItem(orderStorageKey);
+                if (localValue !== null) {
+                    return parseOrders(localValue);
+                }
+                return [];
+            }
+
+            function loadLikes() {
+                const stored = localStorage.getItem(likesKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed.filter(function (value) {
+                                return typeof value === 'string' && value;
+                            });
+                        }
+                    } catch (error) {
+                    }
+                }
+                return [];
+            }
+
+            function loadCatalog() {
+                const catalogKey = 'customerCatalogProducts';
+                const stored = localStorage.getItem(catalogKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                return [];
+            }
+
+            function normalizeStatus(value) {
+                if (!value) {
+                    return 'pending';
+                }
+                const normalized = String(value).trim().toLowerCase();
+                if (normalized === 'in progress' || normalized === 'processed') {
+                    return 'processing';
+                }
+                return normalized || 'pending';
+            }
+
+            function computeOrderCounts() {
+                const orders = loadOrders();
+                const counts = {
+                    total: orders.length,
+                    pending: 0,
+                    delivered: 0,
+                    cancelled: 0
+                };
+                const pendingStatuses = ['pending', 'confirmed', 'processing'];
+                orders.forEach(function (order) {
+                    const status = normalizeStatus(order && order.status);
+                    if (status === 'delivered') {
+                        counts.delivered += 1;
+                    } else if (status === 'cancelled') {
+                        counts.cancelled += 1;
+                    } else if (pendingStatuses.includes(status)) {
+                        counts.pending += 1;
+                    } else {
+                        counts.pending += 1;
+                    }
+                });
+                return counts;
+            }
+
+            function closeLikedModal() {
+                if (!likedModal) {
+                    return;
+                }
+                likedModal.classList.remove('visible');
+                document.body.style.overflow = '';
+            }
+
+            function renderLikedModal() {
+                if (!likedModalBody) {
+                    return;
+                }
+                const currentLang = localStorage.getItem('customerSelectedLanguage') || 'English';
+                const langData = translations[currentLang] || translations.English;
+
+                likedModalBody.innerHTML = '';
+                const likeIds = loadLikes();
+                if (!likeIds.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'liked-empty';
+                    empty.textContent = langData.noLikedProducts || 'You have not liked any products yet.';
+                    likedModalBody.appendChild(empty);
+                    return;
+                }
+                const catalog = loadCatalog();
+                const summary = document.createElement('div');
+                summary.className = 'liked-summary';
+                summary.textContent = (langData.totalLikedProducts || 'Total liked products: {count}').replace('{count}', likeIds.length);
+                likedModalBody.appendChild(summary);
+                const list = document.createElement('div');
+                list.className = 'liked-list';
+                likeIds.forEach(function (productId) {
+                    const product = catalog.find(function (item) {
+                        return item && item.id === productId;
+                    });
+                    if (!product) {
+                        const missing = document.createElement('div');
+                        missing.className = 'liked-item';
+                        const name = document.createElement('strong');
+                        name.textContent = langData.unavailableProduct || 'Unavailable product';
+                        missing.appendChild(name);
+                        const note = document.createElement('span');
+                        note.textContent = langData.unavailableProductNote || 'This product is no longer available in the marketplace.';
+                        missing.appendChild(note);
+                        list.appendChild(missing);
+                        return;
+                    }
+                    const card = document.createElement('div');
+                    card.className = 'liked-item';
+                    const name = document.createElement('strong');
+                    name.textContent = product.name || 'Product';
+                    card.appendChild(name);
+                    const details = [];
+                    if (product.salesmanName) {
+                        details.push(`By: ${product.salesmanName}`);
+                    }
+                    if (product.price) {
+                        details.push(`Price: ₹${Number(product.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`);
+                    }
+                    if (product.quantity) {
+                        details.push(`Stock: ${product.quantity}${product.unit ? ` ${product.unit}` : ''}`);
+                    }
+                    details.forEach(function (detail) {
+                        const span = document.createElement('span');
+                        span.textContent = detail;
+                        card.appendChild(span);
+                    });
+                    list.appendChild(card);
+                });
+                likedModalBody.appendChild(list);
+            }
+
+            function openLikedModal() {
+                if (!likedModal) {
+                    return;
+                }
+                renderLikedModal();
+                likedModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function updateDashboard() {
+                const counts = computeOrderCounts();
+                const likeCount = loadLikes().length;
+                if (dashboardCardItems) {
+                    dashboardCardItems.textContent = String(likeCount);
+                }
+                if (dashboardTotalOrders) {
+                    dashboardTotalOrders.textContent = String(counts.total);
+                }
+                if (dashboardPending) {
+                    dashboardPending.textContent = String(counts.pending);
+                }
+                if (dashboardDelivered) {
+                    dashboardDelivered.textContent = String(counts.delivered);
+                }
+                if (dashboardCancelled) {
+                    dashboardCancelled.textContent = String(counts.cancelled);
+                }
+            }
+
+            if (likedModalClose) {
+                likedModalClose.addEventListener('click', function () {
+                    closeLikedModal();
+                });
+            }
+
+            if (likedModal) {
+                likedModal.addEventListener('click', function (event) {
+                    if (event.target === likedModal) {
+                        closeLikedModal();
+                    }
+                });
+            }
+
+            if (dashboardCardButton) {
+                dashboardCardButton.addEventListener('click', function () {
+                    openLikedModal();
+                });
+            }
+
+            updateDashboard();
+            window.addEventListener('storage', updateDashboard);
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', function () {
+                    sessionStorage.removeItem('activeCustomer');
+                    window.location.replace('index.html');
+                });
+            }
+
+            if (navLogout) {
+                navLogout.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    sessionStorage.removeItem('activeCustomer');
+                    window.location.replace('index.html');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

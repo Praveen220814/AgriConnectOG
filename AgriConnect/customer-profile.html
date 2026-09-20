@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Profile</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(145deg, #f4f7f2 0%, #ecf2df 100%);
+            color: #1f2d14;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 36px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(660px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 26px;
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 24px;
+            border: 1px solid rgba(182, 206, 138, 0.45);
+            box-shadow: 0 18px 32px rgba(52, 74, 37, 0.12);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .toolbar-logo {
+            font-size: 30px;
+            line-height: 1;
+        }
+
+        .toolbar-title {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: -0.01em;
+        }
+
+        .toolbar-title span {
+            font-size: 13px;
+            color: #5a6a34;
+            font-weight: 600;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .primary {
+            background: linear-gradient(135deg, #6fbf5b, #4f9c3d);
+            color: #ffffff;
+            box-shadow: 0 12px 22px rgba(79, 156, 61, 0.22);
+        }
+
+        .secondary {
+            background: rgba(255, 255, 255, 0.95);
+            color: #3f4f23;
+            box-shadow: inset 0 0 0 1px rgba(182, 206, 138, 0.45);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 28px;
+            border: 1px solid rgba(182, 206, 138, 0.45);
+            box-shadow: 0 20px 34px rgba(52, 74, 37, 0.12);
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #dbecc1, #f5f9e7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            color: #3f4f23;
+            font-weight: 700;
+        }
+
+        .profile-identity {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .profile-identity h2 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: -0.01em;
+        }
+
+        .profile-identity span {
+            font-size: 14px;
+            color: #5a6a34;
+            font-weight: 600;
+        }
+
+        .role-badge {
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(234, 245, 210, 0.9);
+            color: #3f4f23;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #5a6a34;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #3f4f23;
+        }
+
+        input,
+        textarea {
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(182, 206, 138, 0.6);
+            background: rgba(255, 255, 255, 0.96);
+            font-family: inherit;
+            font-size: 14px;
+            color: #1f2d14;
+            resize: vertical;
+            min-height: 44px;
+        }
+
+        textarea {
+            min-height: 120px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .form-actions button {
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">🛒</span>
+                <div class="toolbar-title">
+                    <h1>Customer Profile</h1>
+                    <span>Manage your personal information</span>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button class="secondary" id="backButton" type="button">Dashboard</button>
+                <button class="primary" id="logoutButton" type="button">Logout</button>
+            </div>
+        </header>
+        <main class="profile-card">
+            <div class="profile-header">
+                <div class="avatar" id="avatar"></div>
+                <div class="profile-identity">
+                    <h2 id="displayName"></h2>
+                    <span id="displayEmail"></span>
+                    <span class="role-badge" id="roleBadge"></span>
+                </div>
+            </div>
+            <form id="profileForm" class="form-section">
+                <section>
+                    <h3 class="section-title">Basic Information</h3>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="firstName">First name</label>
+                            <input id="firstName" name="firstName" type="text" autocomplete="given-name">
+                        </div>
+                        <div class="field">
+                            <label for="lastName">Last name</label>
+                            <input id="lastName" name="lastName" type="text" autocomplete="family-name">
+                        </div>
+                        <div class="field">
+                            <label for="email">Email address</label>
+                            <input id="email" name="email" type="email" autocomplete="email">
+                        </div>
+                        <div class="field">
+                            <label for="phone">Phone number</label>
+                            <input id="phone" name="phone" type="tel" autocomplete="tel">
+                        </div>
+                        <div class="field">
+                            <label for="address">Address</label>
+                            <input id="address" name="address" type="text" autocomplete="street-address">
+                        </div>
+                    </div>
+                </section>
+                <section>
+                    <h3 class="section-title">Additional Information</h3>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="bio">Bio</label>
+                            <textarea id="bio" name="bio"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="location">Location</label>
+                            <input id="location" name="location" type="text">
+                        </div>
+                        <div class="field">
+                            <label for="dob">Date of birth</label>
+                            <input id="dob" name="dob" type="date">
+                        </div>
+                    </div>
+                </section>
+                <div class="form-actions">
+                    <button class="primary" type="submit">Update Profile</button>
+                </div>
+            </form>
+        </main>
+    </div>
+    <script>
+        const rawCustomer = sessionStorage.getItem('activeCustomer');
+        let customerAccount = null;
+        if (rawCustomer) {
+            try {
+                customerAccount = JSON.parse(rawCustomer);
+            } catch (error) {
+                customerAccount = null;
+            }
+        }
+        if (!customerAccount || !customerAccount.username) {
+            sessionStorage.removeItem('activeCustomer');
+            window.location.replace('index.html');
+        } else {
+            const backButton = document.getElementById('backButton');
+            const logoutButton = document.getElementById('logoutButton');
+            const avatar = document.getElementById('avatar');
+            const displayName = document.getElementById('displayName');
+            const displayEmail = document.getElementById('displayEmail');
+            const roleBadge = document.getElementById('roleBadge');
+            const profileForm = document.getElementById('profileForm');
+            const fields = {
+                firstName: document.getElementById('firstName'),
+                lastName: document.getElementById('lastName'),
+                email: document.getElementById('email'),
+                phone: document.getElementById('phone'),
+                address: document.getElementById('address'),
+                bio: document.getElementById('bio'),
+                location: document.getElementById('location'),
+                dob: document.getElementById('dob')
+            };
+
+            function formatInitial(value) {
+                if (!value) {
+                    return '👤';
+                }
+                const safe = String(value).trim();
+                if (!safe) {
+                    return '👤';
+                }
+                return safe.charAt(0).toUpperCase();
+            }
+
+            function titleCase(value) {
+                if (!value) {
+                    return '';
+                }
+                const safe = String(value).trim();
+                if (!safe) {
+                    return '';
+                }
+                return safe.charAt(0).toUpperCase() + safe.slice(1).toLowerCase();
+            }
+
+            const username = customerAccount.username || '';
+            const email = customerAccount.email || '';
+            const roleName = customerAccount.role ? titleCase(customerAccount.role) : 'Customer';
+            const profileKey = `customerProfile_${username}`;
+            let storedProfile = null;
+            const rawProfile = sessionStorage.getItem(profileKey);
+            if (rawProfile) {
+                try {
+                    storedProfile = JSON.parse(rawProfile);
+                } catch (error) {
+                    storedProfile = null;
+                }
+            }
+            const profileData = Object.assign({
+                firstName: '',
+                lastName: '',
+                email,
+                phone: '',
+                address: '',
+                bio: '',
+                location: '',
+                dob: ''
+            }, storedProfile || {});
+
+            avatar.textContent = formatInitial(username);
+            displayName.textContent = username || 'Customer';
+            displayEmail.textContent = profileData.email || 'Add your email';
+            roleBadge.textContent = `🛒 ${roleName}`;
+
+            Object.keys(fields).forEach(function (key) {
+                const field = fields[key];
+                if (!field) {
+                    return;
+                }
+                if (profileData[key]) {
+                    field.value = profileData[key];
+                }
+            });
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.replace('customer-panel.html');
+                });
+            }
+
+            function handleLogout() {
+                sessionStorage.removeItem('activeCustomer');
+                window.location.replace('index.html');
+            }
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', handleLogout);
+            }
+
+            if (profileForm) {
+                profileForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    const updated = {};
+                    Object.keys(fields).forEach(function (key) {
+                        const field = fields[key];
+                        updated[key] = field ? field.value.trim() : '';
+                    });
+                    sessionStorage.setItem(profileKey, JSON.stringify(updated));
+                    customerAccount.email = updated.email || customerAccount.email || '';
+                    sessionStorage.setItem('activeCustomer', JSON.stringify(customerAccount));
+                    displayEmail.textContent = updated.email || 'Add your email';
+                    alert('Profile updated');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

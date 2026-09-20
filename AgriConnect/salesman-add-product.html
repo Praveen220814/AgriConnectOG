@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Product</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.6), transparent 42%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.55), transparent 38%),
+                #f5f7f0;
+            color: #2c3a1c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 24px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            width: min(680px, 100%);
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 36px;
+            padding: 36px;
+            box-shadow: 0 32px 56px rgba(71, 94, 57, 0.16);
+            border: 1px solid rgba(194, 208, 140, 0.42);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .card-title {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #536632;
+        }
+
+        .back-button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(248, 251, 233, 0.92);
+            color: #4a5a2b;
+            cursor: pointer;
+            box-shadow: 0 12px 22px rgba(71, 94, 57, 0.18);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(71, 94, 57, 0.22);
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            background: rgba(248, 251, 233, 0.92);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            border-radius: 26px;
+            box-shadow: 0 20px 36px rgba(71, 94, 57, 0.14);
+        }
+
+        .form-section h2 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: 0.01em;
+        }
+
+        .form-section-note {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6a7a3f;
+        }
+
+        .field-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3a1c;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 12px 14px;
+            border: 1px solid rgba(194, 208, 140, 0.7);
+            border-radius: 14px;
+            font-size: 14px;
+            font-family: inherit;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: inset 0 1px 2px rgba(47, 62, 29, 0.08);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #6f8a2a;
+            box-shadow: 0 0 0 3px rgba(194, 208, 140, 0.35);
+            outline: none;
+        }
+
+        textarea {
+            min-height: 100px;
+        }
+
+        .field-full {
+            grid-column: 1 / -1;
+        }
+
+        .checkbox-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-field input {
+            width: 18px;
+            height: 18px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .cancel-button,
+        .submit-button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 18px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .cancel-button {
+            background: rgba(255, 238, 220, 0.92);
+            color: #a23b3a;
+            box-shadow: 0 12px 24px rgba(162, 59, 58, 0.18);
+        }
+
+        .cancel-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(162, 59, 58, 0.24);
+        }
+
+        .submit-button {
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2c3a1c;
+            box-shadow: 0 16px 30px rgba(71, 94, 57, 0.2);
+        }
+
+        .submit-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 34px rgba(71, 94, 57, 0.24);
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 28px 16px;
+            }
+
+            .card {
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <h1>Post Product for Customers</h1>
+                <p class="subtitle">Share available stock so customers can place orders</p>
+            </div>
+            <button class="back-button" id="backToDashboard" type="button">🏠 Salesman Panel</button>
+        </div>
+        <form id="salesmanAddProductForm">
+            <section class="form-section">
+                <h2>📋 Product Details</h2>
+                <div class="field-grid">
+                    <label for="productName">
+                        <span>Product Name *</span>
+                        <input id="productName" type="text" name="productName" required>
+                    </label>
+                    <label for="productCategory">
+                        <span>Category *</span>
+                        <select id="productCategory" name="productCategory" required>
+                            <option value="" disabled selected>Select category</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="grains">Grains</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="organic">Organic</option>
+                            <option value="spices">Spices</option>
+                            <option value="processed">Processed Goods</option>
+                        </select>
+                    </label>
+                    <label class="field-full" for="productDescription">
+                        <span>Description</span>
+                        <textarea id="productDescription" name="productDescription" placeholder="Highlight freshness, sourcing, or packaging"></textarea>
+                    </label>
+                </div>
+            </section>
+            <section class="form-section">
+                <h2>💰 Pricing &amp; Inventory</h2>
+                <p class="form-section-note">All listings support Cash on Delivery</p>
+                <div class="field-grid">
+                    <label for="productPrice">
+                        <span>Price per Unit (₹) *</span>
+                        <input id="productPrice" type="number" name="productPrice" min="0" step="0.01" required>
+                    </label>
+                    <label for="productUnit">
+                        <span>Unit *</span>
+                        <select id="productUnit" name="productUnit" required>
+                            <option value="" disabled selected>Select unit</option>
+                            <option value="kilogram">Kilogram</option>
+                            <option value="gram">Gram</option>
+                            <option value="piece">Piece</option>
+                            <option value="dozen">Dozen</option>
+                            <option value="liter">Liter</option>
+                            <option value="pack">Pack</option>
+                        </select>
+                    </label>
+                    <label for="productQuantity">
+                        <span>Available Quantity *</span>
+                        <input id="productQuantity" type="number" name="productQuantity" min="1" step="1" required>
+                    </label>
+                    <label for="minimumOrder">
+                        <span>Minimum Order Quantity</span>
+                        <input id="minimumOrder" type="number" name="minimumOrder" min="1" step="1">
+                    </label>
+                    <label for="packagingType">
+                        <span>Packaging Type</span>
+                        <input id="packagingType" type="text" name="packagingType" placeholder="Bags, crates, boxes, etc.">
+                    </label>
+                    <label class="field-full" for="productQuality">
+                        <span>Quality / Grade</span>
+                        <select id="productQuality" name="productQuality">
+                            <option value="">Select grade</option>
+                            <option value="fresh">Fresh</option>
+                            <option value="premium">Premium</option>
+                            <option value="standard">Standard</option>
+                            <option value="organic">Organic Certified</option>
+                        </select>
+                    </label>
+                </div>
+            </section>
+            <section class="form-section">
+                <h2>🚚 Delivery &amp; Availability</h2>
+                <div class="field-grid">
+                    <label for="dispatchCity">
+                        <span>Dispatch City *</span>
+                        <input id="dispatchCity" type="text" name="dispatchCity" required>
+                    </label>
+                    <label for="readyIn">
+                        <span>Ready to Dispatch In (Days)</span>
+                        <input id="readyIn" type="number" name="readyIn" min="0" step="1">
+                    </label>
+                    <label class="field-full" for="deliveryNotes">
+                        <span>Delivery Notes</span>
+                        <textarea id="deliveryNotes" name="deliveryNotes" placeholder="Share service areas or delivery windows"></textarea>
+                    </label>
+                    <label class="checkbox-field field-full" for="availableForSale">
+                        <input id="availableForSale" type="checkbox" name="availableForSale" checked>
+                        <span>List as immediately available for customers</span>
+                    </label>
+                </div>
+            </section>
+            <div class="actions">
+                <button class="cancel-button" id="cancelButton" type="button">❌ Cancel</button>
+                <button class="submit-button" type="submit">✅ Post Product</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        const rawSalesmanAccount = sessionStorage.getItem('activeSalesman');
+        let activeSalesman = null;
+        if (rawSalesmanAccount) {
+            try {
+                activeSalesman = JSON.parse(rawSalesmanAccount);
+            } catch (error) {
+                activeSalesman = null;
+            }
+        }
+        if (!activeSalesman || !activeSalesman.username) {
+            sessionStorage.removeItem('activeSalesman');
+            window.location.replace('index.html');
+        } else {
+            const form = document.getElementById('salesmanAddProductForm');
+            const backButton = document.getElementById('backToDashboard');
+            const cancelButton = document.getElementById('cancelButton');
+            const nameField = document.getElementById('productName');
+            const categoryField = document.getElementById('productCategory');
+            const descriptionField = document.getElementById('productDescription');
+            const priceField = document.getElementById('productPrice');
+            const unitField = document.getElementById('productUnit');
+            const quantityField = document.getElementById('productQuantity');
+            const minimumOrderField = document.getElementById('minimumOrder');
+            const packagingField = document.getElementById('packagingType');
+            const qualityField = document.getElementById('productQuality');
+            const dispatchCityField = document.getElementById('dispatchCity');
+            const readyInField = document.getElementById('readyIn');
+            const deliveryNotesField = document.getElementById('deliveryNotes');
+            const availableField = document.getElementById('availableForSale');
+            const storageKey = `salesmanProducts_${activeSalesman.username}`;
+            const catalogKey = 'customerCatalogProducts';
+
+            function parseList(value) {
+                if (!value) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(value);
+                    if (Array.isArray(parsed)) {
+                        return parsed;
+                    }
+                } catch (error) {
+                }
+                return [];
+            }
+
+            function getProducts() {
+                const localStored = localStorage.getItem(storageKey);
+                if (localStored) {
+                    const parsedLocal = parseList(localStored);
+                    if (parsedLocal.length) {
+                        return parsedLocal;
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(storageKey);
+                return parseList(sessionStored);
+            }
+
+            function saveProducts(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(storageKey, serialized);
+                sessionStorage.setItem(storageKey, serialized);
+            }
+
+            function getCatalog() {
+                const localStored = localStorage.getItem(catalogKey);
+                if (localStored) {
+                    const parsedLocal = parseList(localStored);
+                    if (parsedLocal.length) {
+                        return parsedLocal;
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(catalogKey);
+                return parseList(sessionStored);
+            }
+
+            function saveCatalog(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(catalogKey, serialized);
+                sessionStorage.setItem(catalogKey, serialized);
+            }
+
+            function upsertCatalogEntry(entry) {
+                const catalog = getCatalog().filter(function (item) {
+                    return item && item.id !== entry.id;
+                });
+                catalog.push(entry);
+                saveCatalog(catalog);
+            }
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.replace('salesman-panel.html');
+                });
+            }
+
+            if (cancelButton) {
+                cancelButton.addEventListener('click', function () {
+                    window.location.replace('salesman-panel.html');
+                });
+            }
+
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    const name = nameField.value.trim();
+                    const category = categoryField.value;
+                    const description = descriptionField.value.trim();
+                    const priceValue = Number(priceField.value);
+                    const unit = unitField.value;
+                    const quantityValue = Number(quantityField.value);
+                    const city = dispatchCityField.value.trim();
+                    if (!name || !category || !unit || !city || Number.isNaN(priceValue) || Number.isNaN(quantityValue)) {
+                        return;
+                    }
+                    const minimumOrderValue = minimumOrderField.value ? Number(minimumOrderField.value) : null;
+                    const readyInValue = readyInField.value ? Number(readyInField.value) : null;
+                    const productId = `salesman_product_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+                    const item = {
+                        id: productId,
+                        name,
+                        category,
+                        description,
+                        price: priceValue,
+                        unit,
+                        quantity: quantityValue,
+                        minimumOrder: minimumOrderValue,
+                        packaging: packagingField.value.trim(),
+                        quality: qualityField.value,
+                        dispatchCity: city,
+                        readyInDays: readyInValue,
+                        deliveryNotes: deliveryNotesField.value.trim(),
+                        availableForSale: availableField.checked,
+                        salesmanAccount: activeSalesman.username,
+                        salesmanName: activeSalesman.username,
+                        salesmanEmail: activeSalesman.email || '',
+                        createdAt: new Date().toISOString()
+                    };
+                    const products = getProducts();
+                    products.push(item);
+                    saveProducts(products);
+                    upsertCatalogEntry(item);
+                    form.reset();
+                    availableField.checked = true;
+                    alert('Product posted for customers.');
+                    window.location.replace('salesman-panel.html');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

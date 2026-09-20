@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders Overview</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.65), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.5), transparent 40%),
+                #f4f7fb;
+            color: #2f3e1d;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(1040px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(224, 240, 195, 0.95), rgba(254, 249, 231, 0.95));
+            border-radius: 32px;
+            padding: 28px 32px;
+            box-shadow: 0 28px 52px rgba(71, 94, 57, 0.18);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            font-size: 40px;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .header-title p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #516331;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .back-button {
+            background: rgba(248, 251, 233, 0.92);
+            color: #4a5a2b;
+            box-shadow: 0 12px 22px rgba(71, 94, 57, 0.18);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(71, 94, 57, 0.22);
+        }
+
+        .content {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 36px;
+            padding: 36px;
+            box-shadow: 0 32px 58px rgba(47, 62, 29, 0.14);
+            border: 1px solid rgba(194, 208, 140, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .status-card {
+            padding: 28px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.92), rgba(253, 245, 214, 0.92));
+            box-shadow: 0 24px 44px rgba(71, 94, 57, 0.18);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .status-card span {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #6a7a3f;
+        }
+
+        .status-card strong {
+            font-size: 30px;
+            font-weight: 700;
+            color: #2f3e1d;
+        }
+
+        .status-card em {
+            font-size: 15px;
+            font-style: normal;
+            color: #4a5a2b;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            margin: 0;
+            padding: 32px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5a2b;
+            background: rgba(248, 251, 233, 0.92);
+            border-radius: 26px;
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="header">
+            <div class="header-brand">
+                <span class="header-logo">📦</span>
+                <div class="header-title">
+                    <h1>Orders Overview</h1>
+                    <p>Track every order across your sales pipeline</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="back-button" id="backButton" type="button">🏠 Dashboard</button>
+            </div>
+        </header>
+        <main class="content">
+            <section>
+                <div class="status-grid" id="statusGrid"></div>
+            </section>
+            <p class="empty-state" id="emptyState" hidden>No orders yet.</p>
+        </main>
+    </div>
+    <script>
+        const rawActiveFarmer = sessionStorage.getItem('activeFarmer');
+        let activeFarmer = null;
+        if (rawActiveFarmer) {
+            try {
+                activeFarmer = JSON.parse(rawActiveFarmer);
+            } catch (error) {
+                activeFarmer = null;
+            }
+        }
+        if (!activeFarmer || !activeFarmer.username) {
+            sessionStorage.removeItem('activeFarmer');
+            window.location.replace('index.html');
+        } else {
+            const statusGrid = document.getElementById('statusGrid');
+            const emptyState = document.getElementById('emptyState');
+            const backButton = document.getElementById('backButton');
+            const storageKey = `farmerOrders_${activeFarmer.username}`;
+
+            const statusDefinitions = [
+                { key: 'total', label: 'Total Orders' },
+                { key: 'pending', label: 'Pending' },
+                { key: 'confirmed', label: 'Confirmed' },
+                { key: 'processing', label: 'Processing' },
+                { key: 'delivered', label: 'Delivered' },
+                { key: 'cancelled', label: 'Cancelled' }
+            ];
+
+            function getOrders() {
+                const localStored = localStorage.getItem(storageKey);
+                if (localStored) {
+                    try {
+                        const parsedLocal = JSON.parse(localStored);
+                        if (Array.isArray(parsedLocal)) {
+                            return parsedLocal;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(storageKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        localStorage.setItem(storageKey, sessionStored);
+                        return parsedSession;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function computeCounts() {
+                const orders = getOrders();
+                const counts = {
+                    total: orders.length,
+                    pending: 0,
+                    confirmed: 0,
+                    processing: 0,
+                    delivered: 0,
+                    cancelled: 0
+                };
+                orders.forEach(function (order) {
+                    const status = order && order.status ? String(order.status).toLowerCase() : 'pending';
+                    if (Object.prototype.hasOwnProperty.call(counts, status)) {
+                        counts[status] += 1;
+                    }
+                });
+                return counts;
+            }
+
+            function renderStatusCards() {
+                if (!statusGrid) {
+                    return;
+                }
+                const counts = computeCounts();
+                const orders = counts.total;
+                if (emptyState) {
+                    emptyState.hidden = orders !== 0;
+                }
+                statusGrid.innerHTML = '';
+                statusDefinitions.forEach(function (definition) {
+                    const card = document.createElement('article');
+                    card.className = 'status-card';
+                    const label = document.createElement('span');
+                    label.textContent = definition.label;
+                    const value = document.createElement('strong');
+                    value.textContent = String(counts[definition.key] || 0);
+                    const hint = document.createElement('em');
+                    hint.textContent = definition.key === 'total' ? 'All recorded orders' : `${definition.label} count`;
+                    card.appendChild(label);
+                    card.appendChild(value);
+                    card.appendChild(hint);
+                    statusGrid.appendChild(card);
+                });
+            }
+
+            renderStatusCards();
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.href = 'farmer-panel.html';
+                });
+            }
+        }
+    </script>
+</body>
+</html>

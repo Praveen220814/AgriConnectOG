@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriLink</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background-color: #f4f8ec;
+            color: #2f3e1d;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .hero {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-block;
+            padding: 16px 24px;
+            width: fit-content;
+            text-align: center;
+            background: linear-gradient(135deg, #e0f0c3, #fef9e7);
+            border-bottom: 4px solid #c2d08c;
+        }
+        
+        .sidebar {
+            position: absolute;
+            top: 120px;
+            left: 32px;
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 12px 24px rgba(47, 62, 29, 0.15);
+        }
+        
+        .card {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e3e8d5;
+        }
+        
+        .card:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .icon {
+            font-size: 24px;
+        }
+        
+        .card h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .card p {
+            margin: 0;
+            font-size: 14px;
+            color: #4a5a2b;
+        }
+        
+        .card-action {
+            margin-top: 8px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2f3e1d;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px rgba(47, 62, 29, 0.18);
+        }
+        
+        .create-account {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #2f7a31;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .create-account:hover {
+            text-decoration: underline;
+        }
+        
+        .center-info {
+            position: absolute;
+            top: 60%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            padding: 20px 24px;
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 14px 28px rgba(47, 62, 29, 0.18);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #2f3e1d;
+        }
+        
+        .stats {
+            position: absolute;
+            top: 120px;
+            right: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .stat-button {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 260px;
+            padding: 24px 28px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #fbe7c6, #f8d7aa);
+            color: #3a2f1b;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(58, 47, 27, 0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .stat-button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 28px rgba(58, 47, 27, 0.2);
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+        }
+        
+        .stat-text {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .bottom-info {
+            position: absolute;
+            bottom: -32%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 520px;
+            padding: 24px 32px;
+            background: linear-gradient(135deg, #e3f2c1, #fdf5d6);
+            border-radius: 24px;
+            text-align: center;
+            color: #2f3e1d;
+            box-shadow: 0 14px 32px rgba(47, 62, 29, 0.2);
+        }
+        
+        .bottom-info h3 {
+            margin: 0 0 12px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .bottom-info p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+        
+        .hero h1 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 0.08em;
+        }
+        
+        .hero h2 {
+            margin: 10px 0 0;
+            font-size: 18px;
+            font-weight: 400;
+        }
+        
+        .hero p:first-of-type {
+            margin: 8px 0 0;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        
+        .hero p:last-of-type {
+            margin: 8px 0 0;
+            font-size: 14px;
+        }
+        
+        .account-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(47, 62, 29, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 1000;
+        }
+        
+        .account-modal.active {
+            display: flex;
+        }
+        
+        .modal-card {
+            width: 512px;
+            max-width: 100%;
+            max-height: 80vh;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 18px 36px rgba(47, 62, 29, 0.24);
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #2f3e1d;
+        }
+        
+        .modal-close {
+            border: none;
+            background: transparent;
+            font-size: 24px;
+            cursor: pointer;
+            color: #2f3e1d;
+        }
+        
+        .account-forms {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .account-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            border: 1px solid #e3e8d5;
+            border-radius: 16px;
+            background: #f8fbe9;
+        }
+        
+        .account-form h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            color: #2f3e1d;
+        }
+        
+        .account-form label {
+            font-size: 14px;
+            color: #4a5a2b;
+            font-weight: 600;
+        }
+        
+        .account-form input,
+        .account-form select {
+            padding: 12px;
+            border: 1px solid #c2d08c;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: #ffffff;
+        }
+        
+        .role-select {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .account-form button {
+            margin-top: 8px;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2f3e1d;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .account-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(47, 62, 29, 0.2);
+        }
+        
+        .signin-link {
+            font-size: 14px;
+            color: #4a5a2b;
+            text-align: center;
+        }
+        
+        .signin-link a {
+            color: #2f7a31;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .signin-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="hero">
+        <h1>🌾AgriLink🌾</h1>
+        <h2>Professional Farm to Table Platform</h2>
+        <p>Welcome to AgriLink</p>
+        <p>Choose your account type to get started</p>
+    </header>
+    <section class="sidebar">
+        <div class="card">
+            <span class="icon">🌱</span>
+            <h3>I'm a Farmer</h3>
+            <p>Sell your produce directly</p>
+            <button class="card-action" id="farmerLoginButton" type="button">Farmer Login</button>
+        </div>
+        <div class="card">
+            <span class="icon">🛒</span>
+            <h3>I'm a Customer</h3>
+            <p>Buy fresh produce</p>
+            <button class="card-action" id="customerLoginButton" type="button">Customer Login</button>
+        </div>
+        <div class="card">
+            <span class="icon">🏪</span>
+            <h3>I'm a Salesman</h3>
+            <p>Source products in bulk</p>
+            <button class="card-action" id="salesmanLoginButton" type="button">Salesman Login</button>
+        </div>
+        <a class="create-account" href="#">New to AgriLink? Create Account</a>
+    </section>
+    <div class="account-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="accountModalTitle">Create Account</h2>
+                <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+            </div>
+            <div class="account-forms">
+                <form class="account-form" id="accountForm">
+                    <h3>Create Account</h3>
+                    <label for="username">Username</label>
+                    <input id="username" type="text" name="username" required>
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" required>
+                    <div class="role-select">
+                        <label for="role">I am a</label>
+                        <select id="role" name="role" required>
+                            <option value="" disabled selected>Choose one</option>
+                            <option value="farmer">🌱 Farmer</option>
+                            <option value="customer">🛒 Customer</option>
+                            <option value="salesman">🏪 Salesman</option>
+                        </select>
+                    </div>
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" required>
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input id="confirmPassword" type="password" name="confirmPassword" required>
+                    <button type="submit">Create Account</button>
+                    <p class="signin-link">Already have an account? <a href="#" id="openFarmerLogin">Sign In Here</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="account-modal" id="farmerLoginModal" role="dialog" aria-modal="true" aria-labelledby="farmerLoginTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="farmerLoginTitle">Farmer Login</h2>
+                <button class="modal-close" id="closeFarmerLogin" aria-label="Close">×</button>
+            </div>
+            <form class="account-form" id="farmerLoginForm">
+                <label for="farmerLoginUsername">Username</label>
+                <input id="farmerLoginUsername" type="text" name="farmerLoginUsername" required>
+                <label for="farmerLoginPassword">Password</label>
+                <input id="farmerLoginPassword" type="password" name="farmerLoginPassword" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+    <div class="account-modal" id="customerLoginModal" role="dialog" aria-modal="true" aria-labelledby="customerLoginTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="customerLoginTitle">Customer Login</h2>
+                <button class="modal-close" id="closeCustomerLogin" aria-label="Close">×</button>
+            </div>
+            <form class="account-form" id="customerLoginForm">
+                <label for="customerLoginUsername">Username</label>
+                <input id="customerLoginUsername" type="text" name="customerLoginUsername" required>
+                <label for="customerLoginPassword">Password</label>
+                <input id="customerLoginPassword" type="password" name="customerLoginPassword" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+    <div class="account-modal" id="salesmanLoginModal" role="dialog" aria-modal="true" aria-labelledby="salesmanLoginTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="salesmanLoginTitle">Salesman Login</h2>
+                <button class="modal-close" id="closeSalesmanLogin" aria-label="Close">×</button>
+            </div>
+            <form class="account-form" id="salesmanLoginForm">
+                <label for="salesmanLoginUsername">Username</label>
+                <input id="salesmanLoginUsername" type="text" name="salesmanLoginUsername" required>
+                <label for="salesmanLoginPassword">Password</label>
+                <input id="salesmanLoginPassword" type="password" name="salesmanLoginPassword" required>
+                <button type="submit">Login</button>
+            </form>
+        </div>
+    </div>
+    <section class="center-info">
+        <p>🌿 Direct farmer-to-salesman-to-customer connection</p>
+        <p>🌿 Fair pricing for everyone</p>
+        <p>🌿 Sustainable agriculture support</p>
+    </section>
+    <section class="stats">
+        <button class="stat-button">
+            <span class="stat-icon">🚜</span>
+            <span class="stat-text">500+ Farmers</span>
+        </button>
+        <button class="stat-button">
+            <span class="stat-icon">🥕</span>
+            <span class="stat-text">Fresh Products</span>
+        </button>
+        <button class="stat-button">
+            <span class="stat-icon">⚡</span>
+            <span class="stat-text">Fast Delivery</span>
+        </button>
+    </section>
+    <section class="bottom-info">
+        <h3>🌾 Connect Directly with Local Farmers 🌾</h3>
+        <p>Experience the freshest produce, fair prices, and sustainable agriculture. Join thousands of farmers, customers, and salesmen in our growing community.</p>
+    </section>
+    <script>
+        const accountLink = document.querySelector('.create-account');
+        const accountModal = document.getElementById('accountModal');
+        const closeAccountModal = document.getElementById('closeModal');
+        const accountForm = document.getElementById('accountForm');
+        const roleField = document.getElementById('role');
+        const openFarmerLoginLink = document.getElementById('openFarmerLogin');
+        const farmerLoginModal = document.getElementById('farmerLoginModal');
+        const closeFarmerLogin = document.getElementById('closeFarmerLogin');
+        const farmerLoginButton = document.getElementById('farmerLoginButton');
+        const farmerLoginForm = document.getElementById('farmerLoginForm');
+        const customerLoginModal = document.getElementById('customerLoginModal');
+        const closeCustomerLogin = document.getElementById('closeCustomerLogin');
+        const customerLoginButton = document.getElementById('customerLoginButton');
+        const customerLoginForm = document.getElementById('customerLoginForm');
+        const salesmanLoginModal = document.getElementById('salesmanLoginModal');
+        const closeSalesmanLogin = document.getElementById('closeSalesmanLogin');
+        const salesmanLoginButton = document.getElementById('salesmanLoginButton');
+        const salesmanLoginForm = document.getElementById('salesmanLoginForm');
+        const usernameField = document.getElementById('username');
+        const emailField = document.getElementById('email');
+        const passwordField = document.getElementById('password');
+        const confirmPasswordField = document.getElementById('confirmPassword');
+        const farmerLoginUsername = document.getElementById('farmerLoginUsername');
+        const farmerLoginPassword = document.getElementById('farmerLoginPassword');
+        const customerLoginUsername = document.getElementById('customerLoginUsername');
+        const customerLoginPassword = document.getElementById('customerLoginPassword');
+        const salesmanLoginUsername = document.getElementById('salesmanLoginUsername');
+        const salesmanLoginPassword = document.getElementById('salesmanLoginPassword');
+
+        const accounts = {
+            farmer: null,
+            customer: null,
+            salesman: null
+        };
+        const storedFarmerAccount = localStorage.getItem('farmerAccount');
+        if (storedFarmerAccount) {
+            try {
+                accounts.farmer = JSON.parse(storedFarmerAccount);
+            } catch (error) {
+                accounts.farmer = null;
+            }
+        }
+        const storedCustomerAccount = localStorage.getItem('customerAccount');
+        if (storedCustomerAccount) {
+            try {
+                accounts.customer = JSON.parse(storedCustomerAccount);
+            } catch (error) {
+                accounts.customer = null;
+            }
+        }
+        const storedSalesmanAccount = localStorage.getItem('salesmanAccount');
+        if (storedSalesmanAccount) {
+            try {
+                accounts.salesman = JSON.parse(storedSalesmanAccount);
+            } catch (error) {
+                accounts.salesman = null;
+            }
+        }
+
+        function openModal(target) {
+            if (target) {
+                target.classList.add('active');
+            }
+        }
+
+        function closeModal(target) {
+            if (target) {
+                target.classList.remove('active');
+            }
+        }
+
+        if (accountLink && accountModal && closeAccountModal) {
+            accountLink.addEventListener('click', function(event) {
+                event.preventDefault();
+                openModal(accountModal);
+            });
+            closeAccountModal.addEventListener('click', function() {
+                closeModal(accountModal);
+            });
+            accountModal.addEventListener('click', function(event) {
+                if (event.target === accountModal) {
+                    closeModal(accountModal);
+                }
+            });
+        }
+
+        if (farmerLoginModal && closeFarmerLogin) {
+            closeFarmerLogin.addEventListener('click', function() {
+                closeModal(farmerLoginModal);
+            });
+            farmerLoginModal.addEventListener('click', function(event) {
+                if (event.target === farmerLoginModal) {
+                    closeModal(farmerLoginModal);
+                }
+            });
+        }
+
+        if (customerLoginModal && closeCustomerLogin) {
+            closeCustomerLogin.addEventListener('click', function() {
+                closeModal(customerLoginModal);
+            });
+            customerLoginModal.addEventListener('click', function(event) {
+                if (event.target === customerLoginModal) {
+                    closeModal(customerLoginModal);
+                }
+            });
+        }
+
+        if (salesmanLoginModal && closeSalesmanLogin) {
+            closeSalesmanLogin.addEventListener('click', function() {
+                closeModal(salesmanLoginModal);
+            });
+            salesmanLoginModal.addEventListener('click', function(event) {
+                if (event.target === salesmanLoginModal) {
+                    closeModal(salesmanLoginModal);
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal(accountModal);
+                closeModal(farmerLoginModal);
+                closeModal(customerLoginModal);
+                closeModal(salesmanLoginModal);
+            }
+        });
+
+        if (openFarmerLoginLink) {
+            openFarmerLoginLink.addEventListener('click', function(event) {
+                event.preventDefault();
+                if (accounts.farmer) {
+                    closeModal(accountModal);
+                    openModal(farmerLoginModal);
+                } else {
+                    alert('Create a farmer account first.');
+                }
+            });
+        }
+
+        if (farmerLoginButton) {
+            farmerLoginButton.addEventListener('click', function() {
+                if (accounts.farmer) {
+                    openModal(farmerLoginModal);
+                } else {
+                    alert('Create a farmer account first.');
+                    openModal(accountModal);
+                }
+            });
+        }
+
+        if (customerLoginButton) {
+            customerLoginButton.addEventListener('click', function() {
+                if (accounts.customer) {
+                    openModal(customerLoginModal);
+                } else {
+                    alert('Create a customer account first.');
+                    openModal(accountModal);
+                }
+            });
+        }
+
+        if (salesmanLoginButton) {
+            salesmanLoginButton.addEventListener('click', function() {
+                if (accounts.salesman) {
+                    openModal(salesmanLoginModal);
+                } else {
+                    alert('Create a salesman account first.');
+                    openModal(accountModal);
+                }
+            });
+        }
+
+        if (accountForm) {
+            accountForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                const role = roleField.value;
+                if (!role) {
+                    alert('Choose an account type.');
+                    return;
+                }
+                if (passwordField.value !== confirmPasswordField.value) {
+                    alert('Passwords do not match.');
+                    return;
+                }
+                const newAccount = {
+                    username: usernameField.value.trim(),
+                    email: emailField.value.trim(),
+                    password: passwordField.value
+                };
+                accounts[role] = newAccount;
+                if (role === 'farmer') {
+                    localStorage.setItem('farmerAccount', JSON.stringify(newAccount));
+                } else if (role === 'customer') {
+                    localStorage.setItem('customerAccount', JSON.stringify(newAccount));
+                } else if (role === 'salesman') {
+                    localStorage.setItem('salesmanAccount', JSON.stringify(newAccount));
+                }
+                accountForm.reset();
+                roleField.selectedIndex = 0;
+                alert(`${role.charAt(0).toUpperCase()}${role.slice(1)} account created.`);
+                closeModal(accountModal);
+                if (role === 'farmer') {
+                    openModal(farmerLoginModal);
+                } else if (role === 'customer') {
+                    openModal(customerLoginModal);
+                } else if (role === 'salesman') {
+                    openModal(salesmanLoginModal);
+                }
+            });
+        }
+
+        if (farmerLoginForm) {
+            farmerLoginForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                if (!accounts.farmer) {
+                    alert('Create a farmer account first.');
+                    return;
+                }
+                if (farmerLoginUsername.value.trim() === accounts.farmer.username && farmerLoginPassword.value === accounts.farmer.password) {
+                    sessionStorage.setItem('activeFarmer', JSON.stringify(accounts.farmer));
+                    farmerLoginForm.reset();
+                    closeModal(farmerLoginModal);
+                    window.location.href = 'farmer-panel.html';
+                } else {
+                    alert('Invalid credentials.');
+                }
+            });
+        }
+
+        if (customerLoginForm) {
+            customerLoginForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                if (!accounts.customer) {
+                    alert('Create a customer account first.');
+                    return;
+                }
+                if (customerLoginUsername.value.trim() === accounts.customer.username && customerLoginPassword.value === accounts.customer.password) {
+                    sessionStorage.setItem('activeCustomer', JSON.stringify(accounts.customer));
+                    customerLoginForm.reset();
+                    closeModal(customerLoginModal);
+                    window.location.href = 'customer-panel.html';
+                } else {
+                    alert('Invalid credentials.');
+                }
+            });
+        }
+
+        if (salesmanLoginForm) {
+            salesmanLoginForm.addEventListener('submit', function(event) {
+                event.preventDefault();
+                if (!accounts.salesman) {
+                    alert('Create a salesman account first.');
+                    return;
+                }
+                if (salesmanLoginUsername.value.trim() === accounts.salesman.username && salesmanLoginPassword.value === accounts.salesman.password) {
+                    sessionStorage.setItem('activeSalesman', JSON.stringify(accounts.salesman));
+                    salesmanLoginForm.reset();
+                    closeModal(salesmanLoginModal);
+                    window.location.href = 'salesman-panel.html';
+                } else {
+                    alert('Invalid credentials.');
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

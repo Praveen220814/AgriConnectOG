@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesman Panel</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.6), transparent 42%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.55), transparent 38%),
+                #f5f7f0;
+            color: #2c3a1c;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 36px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(1100px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 26px 32px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(233, 243, 212, 0.92));
+            border-radius: 28px;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 22px 42px rgba(71, 94, 57, 0.16);
+        }
+
+        .toolbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .toolbar-logo {
+            font-size: 40px;
+            line-height: 1;
+        }
+
+        .toolbar-title h1 {
+            margin: 0;
+            font-size: 26px;
+            color: #253218;
+        }
+
+        .toolbar-title p {
+            margin: 6px 0 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #536632;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbe7c6, #f8d7aa);
+            font-size: 14px;
+            font-weight: 600;
+            color: #3a2f1b;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(58, 47, 27, 0.2);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(58, 47, 27, 0.24);
+        }
+
+        .layout {
+            display: flex;
+            gap: 24px;
+        }
+
+        .sidebar {
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 28px 24px;
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 26px;
+            border: 1px solid rgba(194, 208, 140, 0.45);
+            box-shadow: 0 20px 36px rgba(71, 94, 57, 0.14);
+            flex-shrink: 0;
+            backdrop-filter: blur(6px);
+        }
+
+        .sidebar h2 {
+            margin: 0;
+            font-size: 13px;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: #5a6b37;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 18px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            color: #2f3e1d;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.38);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .sidebar a span:last-child {
+            flex: 1;
+        }
+
+        .sidebar a:hover,
+        .sidebar a:focus,
+        .sidebar a.active {
+            transform: translateX(4px);
+            box-shadow: 0 12px 22px rgba(71, 94, 57, 0.18);
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.94), rgba(253, 245, 214, 0.94));
+            color: #253218;
+        }
+
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding: 34px;
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: 32px;
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 26px 46px rgba(71, 94, 57, 0.16);
+            backdrop-filter: blur(8px);
+        }
+
+        .welcome-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 24px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(233, 243, 212, 0.95), rgba(255, 255, 255, 0.95));
+            border: 1px solid rgba(194, 208, 140, 0.4);
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.14);
+        }
+
+        .welcome-card h2 {
+            margin: 0;
+            font-size: 24px;
+            color: #253218;
+        }
+
+        .welcome-card p {
+            margin: 0;
+            font-size: 15px;
+            color: #526536;
+            line-height: 1.6;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .metrics-card {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 24px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.96), rgba(253, 245, 214, 0.96));
+            border: 1px solid rgba(194, 208, 140, 0.45);
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.14);
+            align-items: flex-start;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .metrics-card span {
+            font-size: 12px;
+            letter-spacing: 0;
+            text-transform: uppercase;
+            color: #5d6f39;
+            font-weight: 700;
+        }
+
+        .metrics-card strong {
+            font-size: 30px;
+            font-weight: 700;
+            color: #253218;
+        }
+
+        .liked-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(36, 49, 23, 0.45);
+            padding: 24px;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+
+        .liked-modal.visible {
+            display: flex;
+        }
+
+        .liked-modal-panel {
+            width: min(520px, 100%);
+            max-height: min(680px, 90vh);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(233, 243, 212, 0.96));
+            border-radius: 28px;
+            box-shadow: 0 28px 52px rgba(36, 49, 23, 0.24);
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .liked-modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(194, 208, 140, 0.45);
+            color: #253218;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .liked-modal h2 {
+            margin: 0;
+            font-size: 22px;
+            color: #253218;
+        }
+
+        .liked-summary {
+            font-size: 14px;
+            font-weight: 600;
+            color: #526536;
+        }
+
+        .liked-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .liked-item {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .liked-item strong {
+            font-size: 16px;
+            color: #253218;
+        }
+
+        .liked-item span {
+            font-size: 13px;
+            color: #526536;
+        }
+
+        .liked-empty {
+            padding: 28px;
+            border-radius: 20px;
+            background: rgba(248, 251, 233, 0.92);
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+            font-size: 15px;
+            font-weight: 600;
+            color: #4a5a2b;
+            text-align: center;
+        }
+
+        .activity-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+        }
+
+        .activity-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            padding: 22px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(194, 208, 140, 0.42);
+            box-shadow: 0 18px 32px rgba(71, 94, 57, 0.14);
+        }
+
+        .activity-card h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #253218;
+        }
+
+        .activity-card ul {
+            margin: 0;
+            padding-left: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            color: #526536;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .language-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .lang-btn {
+            padding: 24px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #e3f2c1, #fdf5d6);
+            color: #253218;
+            border: 1px solid rgba(194, 208, 140, 0.5);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 16px rgba(71, 94, 57, 0.1);
+        }
+
+        .lang-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 24px rgba(71, 94, 57, 0.18);
+            background: linear-gradient(135deg, #d8eba7, #fcf0be);
+        }
+
+        @media (max-width: 960px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                flex-direction: row;
+                flex-wrap: wrap;
+                row-gap: 12px;
+            }
+
+            .sidebar ul {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar li {
+                flex: 1 1 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="toolbar">
+            <div class="toolbar-brand">
+                <span class="toolbar-logo">🏪</span>
+                <div class="toolbar-title">
+                    <h1 data-i18n="toolbarTitle">Salesman Panel</h1>
+                    <p data-i18n="toolbarSubtitle">Coordinate supply lines and fulfill customer demand</p>
+                </div>
+            </div>
+            <div class="toolbar-actions">
+                <button id="logoutButton" type="button" data-i18n="logout">Logout</button>
+            </div>
+        </header>
+        <div class="layout">
+            <nav class="sidebar" aria-label="Salesman navigation">
+                <h2 data-i18n="navOrdersTitle">1) My Orders</h2>
+                <ul>
+                    <li><a class="active" href="salesman-panel.html"><span></span><span data-i18n="navDashboard">Salesman Dashboard</span></a></li>
+                    <li><a href="salesman-market.html"><span>🌾</span><span data-i18n="navMarket">Farmers Market</span></a></li>
+                    <li><a href="salesman-orders.html"><span>📋</span><span data-i18n="navOrders">Farmers Order</span></a></li>
+                </ul>
+                <h2 data-i18n="navBusinessTitle">2) Business Management</h2>
+                <ul>
+                    <li><a href="salesman-business.html"><span>📊</span><span data-i18n="navBusinessDashboard">Business Dashboard</span></a></li>
+                    <li><a href="salesman-shop-products.html"><span>📦</span><span data-i18n="navShopProducts">Shop Products</span></a></li>
+                    <li><a href="salesman-add-product.html"><span>➕</span><span data-i18n="navAddProduct">Add Product</span></a></li>
+                    <li><a href="salesman-customers.html"><span>📋</span><span data-i18n="navCustomerOrders">Customers Order</span></a></li>
+                </ul>
+                <h2 data-i18n="navAccountTitle">3) Account</h2>
+                <ul>
+                    <li><a href="salesman-profile.html"><span>👤</span><span data-i18n="navProfile">Profile</span></a></li>
+                    <li><a id="languageTrigger" href="#"><span>🌐</span><span data-i18n="navLanguage">Language</span></a></li>
+                    <li><a id="navLogout" href="#"><span>🚪</span><span data-i18n="navLogout">Logout</span></a></li>
+                </ul>
+            </nav>
+            <main class="content">
+                <section class="welcome-card">
+                    <h2 id="welcomeMessage"></h2>
+                    <p data-i18n="welcomeSubtitle">Monitor produce allocations, synchronize with farmers, and keep customers stocked with premium harvests. Your logistics workspace is ready.</p>
+                </section>
+                <section class="metrics-grid" aria-label="Sales summary">
+                    <button class="metrics-card" id="likedProductsTrigger" type="button">
+                        <span data-i18n="metricCardItems">Card Items</span>
+                        <strong id="metricCardItems">0</strong>
+                    </button>
+                    <button class="metrics-card" type="button">
+                        <span data-i18n="metricTotalOrders">Total Orders</span>
+                        <strong id="metricTotalOrders">0</strong>
+                    </button>
+                    <button class="metrics-card" type="button">
+                        <span data-i18n="metricPending">Pending</span>
+                        <strong id="metricPending">0</strong>
+                    </button>
+                    <button class="metrics-card" type="button">
+                        <span data-i18n="metricDelivered">Delivered</span>
+                        <strong id="metricDelivered">0</strong>
+                    </button>
+                    <button class="metrics-card" type="button">
+                        <span data-i18n="metricCancelled">Cancelled</span>
+                        <strong id="metricCancelled">0</strong>
+                    </button>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="likedModal" class="liked-modal">
+        <div class="liked-modal-panel">
+            <button id="likedModalClose" class="liked-modal-close" type="button">×</button>
+            <h2 data-i18n="likedProductsTitle">Liked Products</h2>
+            <div id="likedModalBody"></div>
+        </div>
+    </div>
+    <div id="languageModal" class="liked-modal">
+        <div class="liked-modal-panel">
+            <button id="languageModalClose" class="liked-modal-close" type="button">×</button>
+            <h2 data-i18n="selectLanguageTitle">Select Language</h2>
+            <div class="language-grid">
+                <button class="lang-btn" type="button" data-lang="Tamil">தமிழ்Tamil</button>
+                <button class="lang-btn" type="button" data-lang="English">EnglishEnglish</button>
+                <button class="lang-btn" type="button" data-lang="Telugu">తెలుగుTelugu</button>
+                <button class="lang-btn" type="button" data-lang="Malayalam">മലയാളംMalayalam</button>
+                <button class="lang-btn" type="button" data-lang="Kannada">ಕನ್ನಡKannada</button>
+                <button class="lang-btn" type="button" data-lang="Hindi">हिन्दीHindi</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const rawSalesman = sessionStorage.getItem('activeSalesman');
+        let salesmanAccount = null;
+        if (rawSalesman) {
+            try {
+                salesmanAccount = JSON.parse(rawSalesman);
+            } catch (error) {
+                salesmanAccount = null;
+            }
+        }
+        if (!salesmanAccount || !salesmanAccount.username) {
+            sessionStorage.removeItem('activeSalesman');
+            window.location.replace('index.html');
+        } else {
+            const welcomeMessage = document.getElementById('welcomeMessage');
+            const logoutButton = document.getElementById('logoutButton');
+            const navLogout = document.getElementById('navLogout');
+            const metricCardItems = document.getElementById('metricCardItems');
+            const metricTotalOrders = document.getElementById('metricTotalOrders');
+            const metricPending = document.getElementById('metricPending');
+            const metricDelivered = document.getElementById('metricDelivered');
+            const metricCancelled = document.getElementById('metricCancelled');
+            const likedProductsButton = document.getElementById('likedProductsTrigger');
+            const likedModal = document.getElementById('likedModal');
+            const likedModalClose = document.getElementById('likedModalClose');
+            const likedModalBody = document.getElementById('likedModalBody');
+            const likesKey = `salesmanLikes_${salesmanAccount.username}`;
+            const languageTrigger = document.getElementById('languageTrigger');
+            const languageModal = document.getElementById('languageModal');
+            const languageModalClose = document.getElementById('languageModalClose');
+
+            const translations = {
+                English: {
+                    toolbarTitle: "Salesman Panel",
+                    toolbarSubtitle: "Coordinate supply lines and fulfill customer demand",
+                    logout: "Logout",
+                    navOrdersTitle: "1) My Orders",
+                    navDashboard: "Salesman Dashboard",
+                    navMarket: "Farmers Market",
+                    navOrders: "Farmers Order",
+                    navBusinessTitle: "2) Business Management",
+                    navBusinessDashboard: "Business Dashboard",
+                    navShopProducts: "Shop Products",
+                    navAddProduct: "Add Product",
+                    navCustomerOrders: "Customers Order",
+                    navAccountTitle: "3) Account",
+                    navProfile: "Profile",
+                    navLanguage: "Language",
+                    navLogout: "Logout",
+                    welcomeSubtitle: "Monitor produce allocations, synchronize with farmers, and keep customers stocked with premium harvests. Your logistics workspace is ready.",
+                    metricCardItems: "Card Items",
+                    metricTotalOrders: "Total Orders",
+                    metricPending: "Pending",
+                    metricDelivered: "Delivered",
+                    metricCancelled: "Cancelled",
+                    likedProductsTitle: "Liked Products",
+                    selectLanguageTitle: "Select Language",
+                    welcomeMessage: "Welcome, {username}",
+                    noLikedProducts: "You have not liked any products yet.",
+                    totalLikedProducts: "Total liked products: {count}",
+                    unavailableProduct: "Unavailable product",
+                    unavailableProductNote: "This product is no longer available in the market.",
+                    farmerLabel: "Farmer: {name}",
+                    priceLabel: "Price: ₹{price}",
+                    noPriceLabel: "Price: Not specified",
+                    availableLabel: "Available: {quantity}{unit}",
+                    locationLabel: "Location: {location}"
+                },
+                Telugu: {
+                    toolbarTitle: "సేల్స్‌మెన్ ప్యానెల్",
+                    toolbarSubtitle: "సరఫరా మార్గాలను సమన్వయం చేయండి మరియు కస్టమర్ డిమాండ్‌ను నెరవేర్చండి",
+                    logout: "లాగ్ అవుట్",
+                    navOrdersTitle: "1) నా ఆర్డర్లు",
+                    navDashboard: "సేల్స్‌మెన్ డాష్‌బోర్డ్",
+                    navMarket: "రైతు మార్కెట్",
+                    navOrders: "రైతుల ఆర్డర్",
+                    navBusinessTitle: "2) వ్యాపార నిర్వహణ",
+                    navBusinessDashboard: "వ్యాపార డాష్‌బోర్డ్",
+                    navShopProducts: "షాప్ ఉత్పత్తులు",
+                    navAddProduct: "ఉత్పత్తిని జోడించండి",
+                    navCustomerOrders: "కస్టమర్ల ఆర్డర్",
+                    navAccountTitle: "3) ఖాతా",
+                    navProfile: "ప్రొఫైల్",
+                    navLanguage: "భాష",
+                    navLogout: "లాగ్ అవుట్",
+                    welcomeSubtitle: "ఉత్పత్తి కేటాయింపులను పర్యవేక్షించండి, రైతులతో సమన్వయం చేసుకోండి మరియు కస్టమర్లకు ప్రీమియం పంటలను అందించండి. మీ లాజిస్టిక్స్ వర్క్‌స్పేస్ సిద్ధంగా ఉంది.",
+                    metricCardItems: "కార్డ్ వస్తువులు",
+                    metricTotalOrders: "మొత్తం ఆర్డర్లు",
+                    metricPending: "పెండింగ్‌లో ఉంది",
+                    metricDelivered: "డెలివరీ చేయబడింది",
+                    metricCancelled: "రద్దు చేయబడింది",
+                    likedProductsTitle: "ఇష్టమైన ఉత్పత్తులు",
+                    selectLanguageTitle: "భాషను ఎంచుకోండి",
+                    welcomeMessage: "స్వాగతం, {username}",
+                    noLikedProducts: "మీరు ఇంకా ఏ ఉత్పత్తులను ఇష్టపడలేదు.",
+                    totalLikedProducts: "మొత్తం ఇష్టపడిన ఉత్పత్తులు: {count}",
+                    unavailableProduct: "అందుబాటులో లేని ఉత్పత్తి",
+                    unavailableProductNote: "ఈ ఉత్పత్తి ఇప్పుడు మార్కెట్‌లో అందుబాటులో లేదు.",
+                    farmerLabel: "రైతు: {name}",
+                    priceLabel: "ధర: ₹{price}",
+                    noPriceLabel: "ధర: పేర్కొనబడలేదు",
+                    availableLabel: "అందుబాటులో ఉంది: {quantity}{unit}",
+                    locationLabel: "ప్రాంతం: {location}"
+                },
+                Hindi: {
+                    toolbarTitle: "सेल्समैन पैनल",
+                    toolbarSubtitle: "आपूर्ति लाइनों का समन्वय करें और ग्राहकों की मांग को पूरा करें",
+                    logout: "लॉग आउट",
+                    navOrdersTitle: "1) मेरे आदेश",
+                    navDashboard: "सेल्समैन डैशबोर्ड",
+                    navMarket: "किसान बाजार",
+                    navOrders: "किसानों का आदेश",
+                    navBusinessTitle: "2) व्यवसाय प्रबंधन",
+                    navBusinessDashboard: "व्यवसाय डैशबोर्ड",
+                    navShopProducts: "दुकान के उत्पाद",
+                    navAddProduct: "उत्पाद जोड़ें",
+                    navCustomerOrders: "ग्राहकों का आदेश",
+                    navAccountTitle: "3) खाता",
+                    navProfile: "प्रोफाइल",
+                    navLanguage: "भाषा",
+                    navLogout: "लॉग आउट",
+                    welcomeSubtitle: "उत्पाद आवंटन की निगरानी करें, किसानों के साथ तालमेल बिठाएं और ग्राहकों को प्रीमियम फसलों के साथ स्टॉक रखें। आपका लॉजिस्टिक्स वर्कस्पेस तैयार है।",
+                    metricCardItems: "कार्ड आइटम",
+                    metricTotalOrders: "कुल आदेश",
+                    metricPending: "लंबित",
+                    metricDelivered: "वितरित",
+                    metricCancelled: "रद्द",
+                    likedProductsTitle: "पसंद किए गए उत्पाद",
+                    selectLanguageTitle: "भाषा चुनें",
+                    welcomeMessage: "स्वागत है, {username}",
+                    noLikedProducts: "आपने अभी तक कोई उत्पाद पसंद नहीं किया है।",
+                    totalLikedProducts: "कुल पसंद किए गए उत्पाद: {count}",
+                    unavailableProduct: "अनुपलब्ध उत्पाद",
+                    unavailableProductNote: "यह उत्पाद अब बाजार में उपलब्ध नहीं है।",
+                    farmerLabel: "किसान: {name}",
+                    priceLabel: "कीमत: ₹{price}",
+                    noPriceLabel: "कीमत: निर्दिष्ट नहीं",
+                    availableLabel: "उपलब्ध: {quantity}{unit}",
+                    locationLabel: "स्थान: {location}"
+                },
+                Malayalam: {
+                    toolbarTitle: "സെയിൽസ്മാൻ പാനൽ",
+                    toolbarSubtitle: "സപ്ലൈ ലൈനുകൾ ഏകോപിപ്പിക്കുകയും ഉപഭോക്തൃ ആവശ്യം നിറവേറ്റുകയും ചെയ്യുക",
+                    logout: "ലോഗൗട്ട്",
+                    navOrdersTitle: "1) എന്റെ ഓർഡറുകൾ",
+                    navDashboard: "സെയിൽസ്മാൻ ഡാഷ്‌ബോർഡ്",
+                    navMarket: "കർഷക ചന്ത",
+                    navOrders: "കർഷകരുടെ ഓർഡർ",
+                    navBusinessTitle: "2) ബിസിനസ് മാനേജ്‌മെന്റ്",
+                    navBusinessDashboard: "ബിസിനസ് ഡാഷ്‌ബോർഡ്",
+                    navShopProducts: "ഷോപ്പ് ഉൽപ്പന്നങ്ങൾ",
+                    navAddProduct: "ഉൽപ്പന്നം ചേർക്കുക",
+                    navCustomerOrders: "ഉപഭോക്താക്കളുടെ ഓർഡർ",
+                    navAccountTitle: "3) അക്കൗണ്ട്",
+                    navProfile: "പ്രൊഫൈൽ",
+                    navLanguage: "ഭാഷ",
+                    navLogout: "ലോഗൗട്ട്",
+                    welcomeSubtitle: "ഉൽപ്പാദന വിഹിതം നിരീക്ഷിക്കുക, കർഷകരുമായി സമന്വയിപ്പിക്കുക, ഉപഭോക്താക്കൾക്ക് പ്രീമിയം വിളവുകൾ നൽകുക. നിങ്ങളുടെ ലോജിസ്റ്റിക് വർക്ക്‌സ്‌പേസ് തയ്യാറാണ്.",
+                    metricCardItems: "കാർഡ് ഇനങ്ങൾ",
+                    metricTotalOrders: "ആകെ ഓർഡറുകൾ",
+                    metricPending: "പെൻഡിംഗ്",
+                    metricDelivered: "ഡെലിവറി ചെയ്തു",
+                    metricCancelled: "റദ്ദാക്കി",
+                    likedProductsTitle: "ഇഷ്ടപ്പെട്ട ഉൽപ്പന്നങ്ങൾ",
+                    selectLanguageTitle: "ഭാഷ തിരഞ്ഞെടുക്കുക",
+                    welcomeMessage: "స్వాഗതം, {username}"
+                },
+                Kannada: {
+                    toolbarTitle: "ಸೇಲ್ಸ್‌ಮ್ಯಾನ್ ಪ್ಯಾನೆಲ್",
+                    toolbarSubtitle: "ಪೂರೈಕೆ ಮಾರ್ಗಗಳನ್ನು ಸಂಯೋಜಿಸಿ ಮತ್ತು ಗ್ರಾಹಕರ ಬೇಡಿಕೆಯನ್ನು ಪೂರೈಸಿ",
+                    logout: "ಲಾಗ್ ಔಟ್",
+                    navOrdersTitle: "1) ನನ್ನ ಆದೇಶಗಳು",
+                    navDashboard: "ಸೇಲ್ಸ್‌ಮ್ಯಾನ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                    navMarket: "ರೈತ ಮಾರುಕಟ್ಟೆ",
+                    navOrders: "ರೈತರ ಆದೇಶ",
+                    navBusinessTitle: "2) ವ್ಯವಹಾರ ನಿರ್ವಹಣೆ",
+                    navBusinessDashboard: "ವ್ಯವಹಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                    navShopProducts: "ಅಂಗಡಿ ಉತ್ಪನ್ನಗಳು",
+                    navAddProduct: "ಉತ್ಪನ್ನವನ್ನು ಸೇರಿಸಿ",
+                    navCustomerOrders: "ಗ್ರಾಹಕರ ಆದೇಶ",
+                    navAccountTitle: "3) ಖಾತೆ",
+                    navProfile: "ಪ್ರೊಫೈಲ್",
+                    navLanguage: "ಭಾಷೆ",
+                    navLogout: "ಲಾಗ್ ಔಟ್",
+                    welcomeSubtitle: "ಉತ್ಪನ್ನ ಹಂಚಿಕೆಗಳನ್ನು ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿ, ರೈತರೊಂದಿಗೆ ಸಮನ್ವಯಗೊಳಿಸಿ ಮತ್ತು ಗ್ರಾಹಕರಿಗೆ ಪ್ರೀಮಿಯಂ ಬೆಳೆಗಳನ್ನು ಒದಗಿಸಿ. ನಿಮ್ಮ ಲಾಜಿಸ್ಟಿಕ್ಸ್ ವರ್ಕ್‌ಸ್ಪೇಸ್ ಸಿದ್ಧವಾಗಿದೆ.",
+                    metricCardItems: "ಕಾರ್ಡ್ ಐಟಂಗಳು",
+                    metricTotalOrders: "ಒಟ್ಟು ಆದೇಶಗಳು",
+                    metricPending: "ಬಾಕಿ ಇದೆ",
+                    metricDelivered: "ತಲುಪಿಸಲಾಗಿದೆ",
+                    metricCancelled: "ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ",
+                    likedProductsTitle: "ಇಷ್ಟಪಟ್ಟ ಉತ್ಪನ್ನಗಳು",
+                    selectLanguageTitle: "ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+                    welcomeMessage: "ಸ್ವಾಗತ, {username}"
+                },
+                Tamil: {
+                    toolbarTitle: "விற்பனையாளர் குழு",
+                    toolbarSubtitle: "விநியோக வழிகளை ஒருங்கிணைத்து வாடிக்கையாளர் தேவையை பூர்த்தி செய்யுங்கள்",
+                    logout: "வெளியேறு",
+                    navOrdersTitle: "1) எனது ஆர்டர்கள்",
+                    navDashboard: "விற்பனையாளர் டாஷ்போர்டு",
+                    navMarket: "உழவர் சந்தை",
+                    navOrders: "விவசாயிகளின் ஆர்டர்",
+                    navBusinessTitle: "2) வணிக மேலாண்மை",
+                    navBusinessDashboard: "வணிக டாஷ்போர்டு",
+                    navShopProducts: "கடை பொருட்கள்",
+                    navAddProduct: "பொருளைச் சேர்",
+                    navCustomerOrders: "வாடிக்கையாளர்களின் ஆர்டர்",
+                    navAccountTitle: "3) கணக்கு",
+                    navProfile: "சுயவிவரம்",
+                    navLanguage: "மொழி",
+                    navLogout: "வெளியேறு",
+                    welcomeSubtitle: "உற்பத்தி ஒதுக்கீடுகளைக் கண்காணிக்கவும், விவசாயிகளுடன் ஒருங்கிணைக்கவும், வாடிக்கையாளர்களுக்கு பிரீமியம் அறுவடைகளை வழங்கவும். உங்கள் தளவாட பணியிடம் தயாராக உள்ளது.",
+                    metricCardItems: "கார்டு உருப்படிகள்",
+                    metricTotalOrders: "மொத்த ஆர்டர்கள்",
+                    metricPending: "நிலுவையில் உள்ளது",
+                    metricDelivered: "வழங்கப்பட்டது",
+                    metricCancelled: "ரத்து செய்யப்பட்டது",
+                    likedProductsTitle: "விருப்பமான பொருட்கள்",
+                    selectLanguageTitle: "மொழியைத் தேர்ந்தெடுக்கவும்",
+                    welcomeMessage: "வருக, {username}"
+                }
+            };
+
+            function changeLanguage(lang) {
+                if (!translations[lang]) return;
+                
+                const langData = translations[lang];
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (langData[key]) {
+                        el.textContent = langData[key];
+                    }
+                });
+
+                if (welcomeMessage && salesmanAccount) {
+                    welcomeMessage.textContent = langData.welcomeMessage.replace('{username}', salesmanAccount.username);
+                }
+
+                localStorage.setItem('salesmanSelectedLanguage', lang);
+            }
+
+            // Apply saved language on load
+            const savedLang = localStorage.getItem('salesmanSelectedLanguage') || 'English';
+            changeLanguage(savedLang);
+
+            function normalizeStatus(value) {
+                if (!value) {
+                    return 'pending';
+                }
+                return String(value).trim().toLowerCase() || 'pending';
+            }
+
+            function loadLikes() {
+                const stored = localStorage.getItem(likesKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed.filter(function (value) {
+                                return typeof value === 'string' && value;
+                            });
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(likesKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        localStorage.setItem(likesKey, sessionStored);
+                        return parsedSession.filter(function (value) {
+                            return typeof value === 'string' && value;
+                        });
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function getLikedCount() {
+                return loadLikes().length;
+            }
+
+            function normalizeText(value) {
+                if (!value) {
+                    return '';
+                }
+                return String(value).trim().toLowerCase();
+            }
+
+            function formatUnit(unit) {
+                if (!unit) {
+                    return '';
+                }
+                return unit.charAt(0).toUpperCase() + unit.slice(1).toLowerCase();
+            }
+
+            function createProductId(item) {
+                const farmer = item && item.farmerName ? normalizeText(item.farmerName) : '';
+                const name = item && item.name ? normalizeText(item.name) : '';
+                const category = item && item.category ? normalizeText(item.category) : '';
+                return `${farmer}__${name}__${category}`;
+            }
+
+            function loadFarmerProducts(username) {
+                const key = `farmerProducts_${username}`;
+                const stored = localStorage.getItem(key);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(key);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        localStorage.setItem(key, sessionStored);
+                        return parsedSession;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function collectFarmerUsernames() {
+                const names = new Set();
+                const storedFarmerAccount = localStorage.getItem('farmerAccount');
+                if (storedFarmerAccount) {
+                    try {
+                        const parsedFarmer = JSON.parse(storedFarmerAccount);
+                        if (parsedFarmer && parsedFarmer.username) {
+                            names.add(parsedFarmer.username);
+                        }
+                    } catch (error) {
+                    }
+                }
+                for (let index = 0; index < localStorage.length; index += 1) {
+                    const key = localStorage.key(index);
+                    if (key && key.startsWith('farmerProducts_')) {
+                        names.add(key.replace('farmerProducts_', ''));
+                    }
+                }
+                for (let index = 0; index < sessionStorage.length; index += 1) {
+                    const key = sessionStorage.key(index);
+                    if (key && key.startsWith('farmerProducts_')) {
+                        names.add(key.replace('farmerProducts_', ''));
+                    }
+                }
+                return Array.from(names).filter(function (value) {
+                    return typeof value === 'string' && value;
+                });
+            }
+
+            function loadInventoryMap() {
+                const map = new Map();
+                const usernames = collectFarmerUsernames();
+                usernames.forEach(function (username) {
+                    const items = loadFarmerProducts(username);
+                    if (!Array.isArray(items)) {
+                        return;
+                    }
+                    items.forEach(function (item) {
+                        if (!item) {
+                            return;
+                        }
+                        const entry = {
+                            farmerName: username,
+                            name: item.name || 'Product',
+                            price: item.price ? Number(item.price) : 0,
+                            unit: item.unit || '',
+                            quantity: item.quantity ? Number(item.quantity) : 0,
+                            category: item.category || '',
+                            quality: item.quality || '',
+                            location: item.location || '',
+                            harvestDate: item.harvestDate || '',
+                            description: item.description || ''
+                        };
+                        const productId = createProductId(entry);
+                        map.set(productId, entry);
+                    });
+                });
+                return map;
+            }
+
+            function closeLikedModal() {
+                if (!likedModal) {
+                    return;
+                }
+                likedModal.classList.remove('visible');
+                document.body.style.overflow = '';
+            }
+
+            function renderLikedModal() {
+                if (!likedModalBody) {
+                    return;
+                }
+                const currentLang = localStorage.getItem('salesmanSelectedLanguage') || 'English';
+                const langData = translations[currentLang] || translations.English;
+                
+                likedModalBody.innerHTML = '';
+                const ids = loadLikes();
+                if (!ids.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'liked-empty';
+                    empty.textContent = langData.noLikedProducts || 'You have not liked any products yet.';
+                    likedModalBody.appendChild(empty);
+                    return;
+                }
+                const map = loadInventoryMap();
+                const summary = document.createElement('div');
+                summary.className = 'liked-summary';
+                summary.textContent = (langData.totalLikedProducts || 'Total liked products: {count}').replace('{count}', ids.length);
+                likedModalBody.appendChild(summary);
+                const list = document.createElement('div');
+                list.className = 'liked-list';
+                ids.forEach(function (id) {
+                    const item = map.get(id);
+                    if (!item) {
+                        const missing = document.createElement('div');
+                        missing.className = 'liked-item';
+                        const name = document.createElement('strong');
+                        name.textContent = langData.unavailableProduct || 'Unavailable product';
+                        missing.appendChild(name);
+                        const note = document.createElement('span');
+                        note.textContent = langData.unavailableProductNote || 'This product is no longer available in the market.';
+                        missing.appendChild(note);
+                        list.appendChild(missing);
+                        return;
+                    }
+                    const card = document.createElement('div');
+                    card.className = 'liked-item';
+                    const name = document.createElement('strong');
+                    name.textContent = item.name;
+                    card.appendChild(name);
+                    const farmer = document.createElement('span');
+                    farmer.textContent = (langData.farmerLabel || 'Farmer: {name}').replace('{name}', item.farmerName);
+                    card.appendChild(farmer);
+                    const unitLabel = formatUnit(item.unit);
+                    const details = document.createElement('span');
+                    const priceValue = Number.isFinite(item.price) ? item.price : 0;
+                    const priceText = priceValue ? (langData.priceLabel || 'Price: ₹{price}').replace('{price}', priceValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })) : (langData.noPriceLabel || 'Price: Not specified');
+                    const quantityText = item.quantity ? (langData.availableLabel || 'Available: {quantity}{unit}').replace('{quantity}', item.quantity).replace('{unit}', unitLabel ? ` ${unitLabel.toLowerCase()}` : '') : '';
+                    const locationText = item.location ? (langData.locationLabel || 'Location: {location}').replace('{location}', item.location) : '';
+                    details.textContent = [priceText, quantityText, locationText].filter(Boolean).join(' • ');
+                    card.appendChild(details);
+                    list.appendChild(card);
+                });
+                likedModalBody.appendChild(list);
+            }
+
+            function openLikedModal() {
+                if (!likedModal) {
+                    return;
+                }
+                renderLikedModal();
+                likedModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function openLanguageModal() {
+                if (!languageModal) {
+                    return;
+                }
+                languageModal.classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLanguageModal() {
+                if (!languageModal) {
+                    return;
+                }
+                languageModal.classList.remove('visible');
+                document.body.style.overflow = '';
+            }
+
+            function getStoredOrdersForKey(key) {
+                const localStored = localStorage.getItem(key);
+                if (localStored) {
+                    try {
+                        const parsedLocal = JSON.parse(localStored);
+                        if (Array.isArray(parsedLocal)) {
+                            return parsedLocal;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(key);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsedSession = JSON.parse(sessionStored);
+                    if (Array.isArray(parsedSession)) {
+                        return parsedSession;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function collectSalesmanOrders() {
+                const keys = new Set();
+                const results = [];
+                for (let index = 0; index < localStorage.length; index += 1) {
+                    const key = localStorage.key(index);
+                    if (key && key.startsWith('farmerOrders_')) {
+                        keys.add(key);
+                    }
+                }
+                for (let index = 0; index < sessionStorage.length; index += 1) {
+                    const key = sessionStorage.key(index);
+                    if (key && key.startsWith('farmerOrders_')) {
+                        keys.add(key);
+                    }
+                }
+                keys.forEach(function (key) {
+                    const entries = getStoredOrdersForKey(key);
+                    entries.forEach(function (entry) {
+                        if (entry && entry.buyerAccount === salesmanAccount.username) {
+                            results.push(entry);
+                        }
+                    });
+                });
+                return results;
+            }
+
+            function computeOrderCounts(orders) {
+                const counts = {
+                    total: orders.length,
+                    pending: 0,
+                    delivered: 0,
+                    cancelled: 0
+                };
+                orders.forEach(function (order) {
+                    const status = normalizeStatus(order && order.status);
+                    if (status === 'delivered') {
+                        counts.delivered += 1;
+                    } else if (status === 'cancelled') {
+                        counts.cancelled += 1;
+                    } else {
+                        counts.pending += 1;
+                    }
+                });
+                return counts;
+            }
+
+            if (likedProductsButton) {
+                likedProductsButton.addEventListener('click', function () {
+                    openLikedModal();
+                });
+            }
+
+            if (likedModalClose) {
+                likedModalClose.addEventListener('click', function () {
+                    closeLikedModal();
+                });
+            }
+
+            if (likedModal) {
+                likedModal.addEventListener('click', function (event) {
+                    if (event.target === likedModal) {
+                        closeLikedModal();
+                    }
+                });
+            }
+
+            if (languageTrigger) {
+                languageTrigger.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    openLanguageModal();
+                });
+            }
+
+            if (languageModalClose) {
+                languageModalClose.addEventListener('click', closeLanguageModal);
+            }
+
+            if (languageModal) {
+                languageModal.addEventListener('click', function (event) {
+                    if (event.target === languageModal) {
+                        closeLanguageModal();
+                    }
+                });
+            }
+
+            document.querySelectorAll('.lang-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    const selectedLang = this.getAttribute('data-lang');
+                    changeLanguage(selectedLang);
+                    closeLanguageModal();
+                });
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    closeLikedModal();
+                    closeLanguageModal();
+                }
+            });
+
+            function refreshMetrics() {
+                const likedTotal = getLikedCount();
+                if (metricCardItems) {
+                    metricCardItems.textContent = String(likedTotal);
+                }
+                const orders = collectSalesmanOrders();
+                const counts = computeOrderCounts(orders);
+                if (metricTotalOrders) {
+                    metricTotalOrders.textContent = String(counts.total);
+                }
+                if (metricPending) {
+                    metricPending.textContent = String(counts.pending);
+                }
+                if (metricDelivered) {
+                    metricDelivered.textContent = String(counts.delivered);
+                }
+                if (metricCancelled) {
+                    metricCancelled.textContent = String(counts.cancelled);
+                }
+            }
+
+            refreshMetrics();
+            window.addEventListener('storage', refreshMetrics);
+
+            function handleLogout() {
+                sessionStorage.removeItem('activeSalesman');
+                window.location.replace('index.html');
+            }
+
+            if (logoutButton) {
+                logoutButton.addEventListener('click', handleLogout);
+            }
+
+            if (navLogout) {
+                navLogout.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    handleLogout();
+                });
+            }
+        }
+    </script>
+</body>
+</html>

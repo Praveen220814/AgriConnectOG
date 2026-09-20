@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Products</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(224, 240, 195, 0.65), transparent 45%),
+                radial-gradient(circle at bottom right, rgba(248, 215, 170, 0.5), transparent 40%),
+                #f4f7fb;
+            color: #2f3e1d;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 40px 24px;
+            box-sizing: border-box;
+        }
+
+        .app-shell {
+            width: min(1040px, 100%);
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(224, 240, 195, 0.95), rgba(254, 249, 231, 0.95));
+            border-radius: 32px;
+            padding: 28px 32px;
+            box-shadow: 0 28px 52px rgba(71, 94, 57, 0.18);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            font-size: 40px;
+        }
+
+        .header-title h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .header-title p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #516331;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .back-button {
+            background: rgba(248, 251, 233, 0.92);
+            color: #4a5a2b;
+            box-shadow: 0 12px 22px rgba(71, 94, 57, 0.18);
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px rgba(71, 94, 57, 0.22);
+        }
+
+        .add-button {
+            background: linear-gradient(135deg, #e0f0c3, #c2d08c);
+            color: #2f3e1d;
+            box-shadow: 0 14px 26px rgba(47, 62, 29, 0.2);
+        }
+
+        .add-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 32px rgba(47, 62, 29, 0.24);
+        }
+
+        .content {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 36px;
+            padding: 32px;
+            box-shadow: 0 32px 58px rgba(47, 62, 29, 0.14);
+            border: 1px solid rgba(194, 208, 140, 0.35);
+        }
+
+        .product-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .product-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(227, 242, 193, 0.92), rgba(253, 245, 214, 0.92));
+            box-shadow: 0 20px 38px rgba(71, 94, 57, 0.18);
+            border: 1px solid rgba(194, 208, 140, 0.4);
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .product-name {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .product-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.8);
+            color: #516331;
+            box-shadow: inset 0 0 0 1px rgba(194, 208, 140, 0.4);
+        }
+
+        .product-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5a2b;
+        }
+
+        .product-description {
+            margin: 0;
+            font-size: 14px;
+            color: #3a4a1f;
+            line-height: 1.6;
+        }
+
+        .product-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .remove-button {
+            background: linear-gradient(135deg, rgba(255, 218, 193, 0.95), rgba(255, 211, 203, 0.95));
+            color: #a23b3a;
+            box-shadow: 0 14px 24px rgba(162, 59, 58, 0.22);
+        }
+
+        .remove-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 30px rgba(162, 59, 58, 0.26);
+        }
+
+        .empty-state {
+            margin: 0;
+            padding: 32px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5a2b;
+            background: rgba(248, 251, 233, 0.92);
+            border-radius: 26px;
+            border: 1px dashed rgba(194, 208, 140, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="header">
+            <div class="header-brand">
+                <span class="header-logo">🧺</span>
+                <div class="header-title">
+                    <h1>My Products</h1>
+                    <p>Review everything you've posted for sale</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="add-button" id="addProductButton" type="button">➕ Add Product</button>
+                <button class="back-button" id="backButton" type="button">🏠 Dashboard</button>
+            </div>
+        </header>
+        <main class="content">
+            <ul class="product-list" id="productList"></ul>
+        </main>
+    </div>
+    <script>
+        const rawActiveFarmer = sessionStorage.getItem('activeFarmer');
+        let activeFarmer = null;
+        if (rawActiveFarmer) {
+            try {
+                activeFarmer = JSON.parse(rawActiveFarmer);
+            } catch (error) {
+                activeFarmer = null;
+            }
+        }
+        if (!activeFarmer || !activeFarmer.username) {
+            sessionStorage.removeItem('activeFarmer');
+            window.location.replace('index.html');
+        } else {
+            const productList = document.getElementById('productList');
+            const addProductButton = document.getElementById('addProductButton');
+            const backButton = document.getElementById('backButton');
+            const storageKey = `farmerProducts_${activeFarmer.username}`;
+            const currencyFormatter = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+            const dateFormatter = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' });
+
+            function getProducts() {
+                const stored = localStorage.getItem(storageKey);
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            return parsed;
+                        }
+                    } catch (error) {
+                    }
+                }
+                const sessionStored = sessionStorage.getItem(storageKey);
+                if (!sessionStored) {
+                    return [];
+                }
+                try {
+                    const parsed = JSON.parse(sessionStored);
+                    if (Array.isArray(parsed)) {
+                        localStorage.setItem(storageKey, sessionStored);
+                        return parsed;
+                    }
+                    return [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function saveProducts(items) {
+                const serialized = JSON.stringify(items);
+                localStorage.setItem(storageKey, serialized);
+                sessionStorage.setItem(storageKey, serialized);
+            }
+
+            function formatUnit(unit) {
+                if (!unit) {
+                    return '';
+                }
+                return unit.charAt(0).toUpperCase() + unit.slice(1).toLowerCase();
+            }
+
+            function renderProducts() {
+                if (!productList) {
+                    return;
+                }
+                const items = getProducts();
+                productList.innerHTML = '';
+                if (!items.length) {
+                    const empty = document.createElement('li');
+                    empty.className = 'empty-state';
+                    empty.textContent = 'No products posted yet.';
+                    productList.appendChild(empty);
+                    return;
+                }
+                items.forEach(function (item, index) {
+                    const listItem = document.createElement('li');
+                    listItem.className = 'product-card';
+
+                    const header = document.createElement('div');
+                    header.className = 'product-header';
+
+                    const title = document.createElement('h2');
+                    title.className = 'product-name';
+                    title.textContent = item && item.name ? item.name : 'Product';
+
+                    const badges = document.createElement('div');
+                    badges.className = 'product-badges';
+
+                    const categoryText = item && item.category ? String(item.category) : 'Category';
+                    const categoryBadge = document.createElement('span');
+                    categoryBadge.className = 'badge';
+                    categoryBadge.textContent = categoryText.charAt(0).toUpperCase() + categoryText.slice(1);
+                    badges.appendChild(categoryBadge);
+
+                    if (item && item.quality) {
+                        const qualityText = String(item.quality);
+                        const qualityBadge = document.createElement('span');
+                        qualityBadge.className = 'badge';
+                        qualityBadge.textContent = qualityText.charAt(0).toUpperCase() + qualityText.slice(1);
+                        badges.appendChild(qualityBadge);
+                    }
+
+                    const availabilityBadge = document.createElement('span');
+                    availabilityBadge.className = 'badge';
+                    availabilityBadge.textContent = item && item.availableForSale === false ? 'Unavailable' : 'Available';
+                    badges.appendChild(availabilityBadge);
+
+                    header.appendChild(title);
+                    header.appendChild(badges);
+
+                    const meta = document.createElement('div');
+                    meta.className = 'product-meta';
+
+                    const unitLabel = formatUnit(item && item.unit ? item.unit : '');
+
+                    const safePrice = Number(item && item.price);
+                    const priceValue = Number.isFinite(safePrice) ? safePrice : 0;
+                    const priceMeta = document.createElement('span');
+                    priceMeta.textContent = unitLabel ? `${currencyFormatter.format(priceValue)} per ${unitLabel}` : currencyFormatter.format(priceValue);
+                    meta.appendChild(priceMeta);
+
+                    const safeQuantity = Number(item && item.quantity);
+                    const quantityValue = Number.isFinite(safeQuantity) ? safeQuantity : 0;
+                    const quantityMeta = document.createElement('span');
+                    quantityMeta.textContent = unitLabel ? `${quantityValue} ${unitLabel}` : String(quantityValue);
+                    meta.appendChild(quantityMeta);
+
+                    const minimumOrderValue = item ? item.minimumOrder : null;
+                    if (minimumOrderValue !== undefined && minimumOrderValue !== null && minimumOrderValue !== '') {
+                        const minimumMeta = document.createElement('span');
+                        minimumMeta.textContent = `Minimum order: ${minimumOrderValue}`;
+                        meta.appendChild(minimumMeta);
+                    }
+
+                    if (item && item.harvestDate) {
+                        const harvestDateValue = new Date(item.harvestDate);
+                        if (!Number.isNaN(harvestDateValue.getTime())) {
+                            const harvestMeta = document.createElement('span');
+                            harvestMeta.textContent = `Harvested: ${dateFormatter.format(harvestDateValue)}`;
+                            meta.appendChild(harvestMeta);
+                        }
+                    }
+
+                    if (item && item.location) {
+                        const locationMeta = document.createElement('span');
+                        locationMeta.textContent = item.location;
+                        meta.appendChild(locationMeta);
+                    }
+
+                    const description = document.createElement('p');
+                    description.className = 'product-description';
+                    description.textContent = item && item.description ? item.description : 'No description provided.';
+
+                    const actions = document.createElement('div');
+                    actions.className = 'product-actions';
+
+                    const removeButton = document.createElement('button');
+                    removeButton.className = 'remove-button';
+                    removeButton.type = 'button';
+                    removeButton.dataset.index = String(index);
+                    removeButton.textContent = 'Remove';
+                    actions.appendChild(removeButton);
+
+                    listItem.appendChild(header);
+                    listItem.appendChild(meta);
+                    listItem.appendChild(description);
+                    listItem.appendChild(actions);
+                    productList.appendChild(listItem);
+                });
+            }
+
+            renderProducts();
+
+            if (productList) {
+                productList.addEventListener('click', function (event) {
+                    const target = event.target;
+                    if (!(target instanceof HTMLButtonElement)) {
+                        return;
+                    }
+                    if (!target.dataset.index) {
+                        return;
+                    }
+                    const index = Number(target.dataset.index);
+                    if (Number.isNaN(index)) {
+                        return;
+                    }
+                    const items = getProducts();
+                    if (index < 0 || index >= items.length) {
+                        return;
+                    }
+                    items.splice(index, 1);
+                    saveProducts(items);
+                    renderProducts();
+                });
+            }
+
+            if (addProductButton) {
+                addProductButton.addEventListener('click', function () {
+                    window.location.href = 'add-product.html';
+                });
+            }
+
+            if (backButton) {
+                backButton.addEventListener('click', function () {
+                    window.location.href = 'farmer-panel.html';
+                });
+            }
+        }
+    </script>
+</body>
+</html>
